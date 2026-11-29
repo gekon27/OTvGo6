@@ -25,7 +25,7 @@
     Object.defineProperty(navigator, 'userAgent', {configurable:true, get:function(){return desktopUA;}});
     uaStatus = navigator.userAgent === desktopUA ? 'JS: desktop Chrome' : 'JS: zmiana nieaktywna';
   } catch(e) { uaStatus = 'JS: '+(e.name || 'Error'); }
-  var panel, output, previousFocus, enabled = true, status = 'Nie uruchomiono testu EME', watchedVideo, lastMediaError = 'Brak zaobserwowanego błędu';
+  var panel, output, shortcut, previousFocus, enabled = true, status = 'Nie uruchomiono testu EME', watchedVideo, lastMediaError = 'Brak zaobserwowanego błędu';
   var selector = 'a[href],button,input:not([type="hidden"]),select,textarea,[tabindex],[role="button"],[role="link"],[role="tab"],[role="menuitem"],[contenteditable="true"]';
   function editable(el) { return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(button|submit|checkbox|radio|reset)$/i.test(el.type || '')); }
   function visible(el) {
@@ -60,16 +60,17 @@
   }
   function monitor() {
     var v=video();
-    if (v && v!==watchedVideo) {
+    if (v!==watchedVideo) {
       if(watchedVideo) watchedVideo.removeEventListener('error',mediaError);
-      watchedVideo=v; v.addEventListener('error',mediaError); if(v.error) mediaError();
+      watchedVideo=v;
+      if(v){v.addEventListener('error',mediaError); if(v.error) mediaError();}
     }
   }
   function mediaError() { if(watchedVideo && watchedVideo.error) lastMediaError='MediaError '+watchedVideo.error.code; if(panel && !panel.hidden) refresh(); }
   function refresh() {
     if (!output) return;
     var v=video(), m=document.createElement('video');
-    var lines=[ 'Wersja modułu: 0.3.0', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
+    var lines=[ 'Wersja modułu: 0.4.0', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'Komunikat o przeglądarce: '+(unsupported()?'TAK':'NIE / nie wykryto'), 'Platforma: '+navigator.platform, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
       'MSE: '+(window.MediaSource?'TAK':'NIE'), 'EME: '+(typeof navigator.requestMediaKeySystemAccess==='function'?'TAK':'NIE'),
       'H.264 / AAC: '+(m.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')||'brak deklaracji'),
       'Widevine (test możliwości): '+status, 'Element video: '+(v?'TAK':'NIE'),
@@ -95,23 +96,41 @@
     catch(e){lastMediaError='Pełny ekran: '+(e.name||'Error');refresh();}
   }
   function button(label, fn) {var b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);return b;}
-  function closePanel(){ if(!panel)return;panel.hidden=true; if(previousFocus && visible(previousFocus)) focus(previousFocus); }
+  function closePanel(){ if(!panel)return;panel.hidden=true; keepMounted(); if(previousFocus && visible(previousFocus)) focus(previousFocus); }
   function togglePanel(){
     if(!panel)return;
     if(!panel.hidden){closePanel();return;}
-    previousFocus=document.activeElement;panel.hidden=false;refresh();focus(panel.querySelector('button'));
+    previousFocus=document.activeElement;panel.hidden=false;keepMounted();refresh();focus(panel.querySelector('button'));
+  }
+  function unsupported() {
+    // Limit inspection to a small visible warning page, never read inputs or account data.
+    if (!document.body || video()) return false;
+    var sample = (document.body.innerText || '').slice(0, 4000);
+    return /twoja przeglądarka nie jest obsługiwana|unsupported browser|browser is not supported/i.test(sample);
+  }
+  function keepMounted() {
+    if (!document.body || !panel || !shortcut) return;
+    if (!document.body.contains(panel)) document.body.appendChild(panel);
+    if (!document.body.contains(shortcut)) document.body.appendChild(shortcut);
+    shortcut.hidden = !unsupported() || !panel.hidden;
   }
   function mount(){
     if(!document.body || panel)return;
     var style=document.createElement('style');style.textContent='html.orange-brew-nav :focus{outline:3px solid #ff7900!important;outline-offset:3px!important} #orange-brew-panel{position:fixed;inset:auto;top:7%;left:7%;width:86%;max-height:86%;overflow:auto;box-sizing:border-box;padding:28px;background:#171717;color:#fff;border:3px solid #ff7900;border-radius:12px;z-index:2147483647;font:20px/1.5 Arial,sans-serif; text-align:left} #orange-brew-panel[hidden]{display:none!important} #orange-brew-panel pre{white-space:pre-wrap;overflow-wrap:break-word;font:18px/1.5 monospace;color:#fff} #orange-brew-panel button{display:inline-block;margin:8px;padding:12px 20px;font:inherit;color:#fff;background:#333;border:1px solid #aaa;border-radius:5px} #orange-brew-panel button:focus{outline:3px solid #ff7900!important}';
-    document.head.appendChild(style);document.documentElement.classList.add('orange-brew-nav');
+    (document.head || document.documentElement).appendChild(style);document.documentElement.classList.add('orange-brew-nav');
     panel=document.createElement('section');panel.id='orange-brew-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Diagnostyka Orange TV Go');
     var h=document.createElement('h2');h.textContent='Orange TV Go • diagnostyka';panel.appendChild(h);
     output=document.createElement('pre');panel.appendChild(output);
     panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',probe));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));
     document.body.appendChild(panel);
-    monitor();setInterval(function(){monitor();if(!panel.hidden)refresh();},2000);
-    console.info('[OrangeTVGo-Brew] 0.3.0: niebieski = diagnostyka; czerwony = nawigacja');
+    shortcut=button('OTvGo6 0.4.0 — Diagnostyka',togglePanel);
+    shortcut.id='orange-brew-shortcut';
+    shortcut.hidden=true;
+    shortcut.style.cssText='position:fixed;bottom:24px;right:24px;z-index:2147483646;background:#171717;color:#fff;border:2px solid #ff7900;border-radius:8px;padding:12px 18px;font:18px Arial,sans-serif;cursor:pointer;';
+    document.body.appendChild(shortcut);
+    monitor();keepMounted();
+    setInterval(function(){monitor();keepMounted();if(!panel.hidden)refresh();},2000);
+    console.info('[OrangeTVGo-Brew] 0.4.0: niebieski = diagnostyka; czerwony = nawigacja');
   }
   function consume(e){e.preventDefault();e.stopImmediatePropagation();}
   function onKey(e){
@@ -124,7 +143,7 @@
     if(editable(active) && !(panel && !panel.hidden) && !(active.tagName==='INPUT' && (dir==='up' || dir==='down') && !/^(number|range|date|time)$/i.test(active.type)))return;
     // In normal mode allow the page's own handlers first. The overlay uses capture.
     if(dir && (enabled || (panel && !panel.hidden)) && !e.defaultPrevented && move(dir)){consume(e);return;}
-    if((code===13 || key==='Enter') && active && enabled && !e.defaultPrevented && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(active.tagName) && active.matches(selector) && visible(active)){consume(e);active.click();return;}
+    if((code===13 || key==='Enter') && active && (enabled || (panel && !panel.hidden)) && !e.defaultPrevented && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(active.tagName) && active.matches(selector) && visible(active)){consume(e);active.click();return;}
     if((code===10252 || code===415 || code===19 || key==='MediaPlayPause' || key==='MediaPlay' || key==='MediaPause') && !e.defaultPrevented && !(panel && !panel.hidden)){
       var v=video();if(!v)return;consume(e);
       if(code===19 || key==='MediaPause' || ((code===10252 || key==='MediaPlayPause')&&!v.paused))v.pause();

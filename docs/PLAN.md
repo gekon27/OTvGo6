@@ -30,3 +30,6 @@ Test użytkownika: strona wyświetla komunikat o niewspieranej przeglądarce. Hi
 
 ## Kontrola dystrybucji
 Workflow po push na preview/main wykonuje testy, best-effort purge i weryfikację SHA-256 obu plików. Nie wykonuje zdalnego kodu ani nie korzysta z sekretów. Niepowodzenie odświeżenia jest jawne. Brak gwarancji odświeżenia po stronie jsDelivr; test na TV nadal wymagany.
+
+## Test 0.4.0
+Ref wydania `v0.4.0-test` ma umożliwić próbę instalacji bez korzystania z wcześniej zbuforowanego URL gałęzi preview. Test urządzenia: sprawdzić etykietę na ekranie błędu, otworzyć diagnostykę pilotem i zanotować UA, moment wstrzyknięcia i EME; powrócić do preview po zakończeniu. Nie deklarować odtwarzania przed pozytywnym testem.

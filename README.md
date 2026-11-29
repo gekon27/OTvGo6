@@ -1,6 +1,6 @@
 # OTvGo6 — Orange TV Go dla TizenBrew
 
-Wersja 0.3.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
+Wersja 0.4.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
 
 ## Instalacja i aktualizacje
 W TizenBrew → Module Manager → Add GitHub Module wpisz `gekon27/OTvGo6@preview`. Usuń wcześniejszy wpis `gekon27/OTvGo6@mvp-0.1.0`, jeśli chcesz przejść na aktualizowany kanał. Po opublikowaniu stabilnej wersji użyj `gekon27/OTvGo6@main`. Kanał main nie jest jeszcze gotowy do instalacji przed scaleniem PR.
@@ -35,3 +35,6 @@ Uruchom TizenBrew ponownie. W panelu (niebieski/F4) sprawdź wersję, UA przy st
 
 ## Weryfikacja publikacji CDN
 Po opublikowaniu preview/main workflow `Verify CDN publication` wykonuje testy, próbuje odświeżyć dwa pliki i porównuje SHA-256 manifestu oraz skryptu pobranego z CDN z plikami opublikowanego commita. Ręcznie: `npm run cdn:check -- preview --purge` (Node 22). Bez `--purge` sprawdza bez czyszczenia. Kod wyjścia 1 oznacza brak potwierdzenia aktualizacji. jsDelivr może wymagać autoryzacji purge i nie gwarantuje natychmiastowego odświeżenia gałęzi; dokumentacja: https://www.jsdelivr.com/documentation. W razie pilnego testu można użyć dokładnego SHA commita jako ref (jeśli TizenBrew obsługuje takie refy). Powrót do @preview jest potrzebny, aby ponownie otrzymywać aktualizacje.
+
+## Test bez starego cache — 0.4.0
+Jeśli preview pokazuje poprzednią wersję, dodaj tymczasowo moduł GitHub `gekon27/OTvGo6@v0.4.0-test`. To oddzielny ref wydania testowego, którego nie aktualizujemy. Po potwierdzeniu działania wróć do `@preview`. Na stronie błędu przeglądarki powinna pojawić się etykieta OTvGo6 0.4.0 — Diagnostyka, jeżeli skrypt został poprawnie wstrzyknięty. Brak etykiety nie dowodzi, że moduł nie działa: możliwe są ograniczenia czasu wstrzyknięcia lub inna treść strony. Panel nadal otwiera niebieski przycisk / F4. Nie ukrywamy komunikatu Orange.

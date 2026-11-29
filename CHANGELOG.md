@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+- Widoczny identyfikator wersji i przycisk diagnostyki na rozpoznanym ekranie niewspieranej przeglądarki.
+- Przywracanie panelu i przycisku po usunięciu przez SPA, odpinanie listenera video po zniknięciu odtwarzacza.
+- Diagnostyka rozpoznanego komunikatu i platformy, dodatkowy scenariusz testowy offline.
+- Osobny ref `v0.4.0-test` do testów przy nieaktualnym cache preview.
+
 ## 0.3.0
 - Eksperymentalna identyfikacja Chrome desktop w JavaScript (tylko domena Orange TV Go).
 - Wczesne wstrzykiwanie skryptu przez TizenBrew.
