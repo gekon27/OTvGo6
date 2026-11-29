@@ -21,6 +21,7 @@ with sync_playwright() as p:
     page.add_script_tag(content=test_copy)
     page.add_script_tag(content=test_copy)
     assert page.locator('#orange-brew-panel').count()==1
+    assert page.evaluate('navigator.userAgent') == 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
     page.locator('#one').focus(); page.keyboard.press('ArrowRight')
     assert page.evaluate('document.activeElement.id')=='two'
     page.keyboard.press('ArrowRight'); assert page.evaluate('document.activeElement.id')=='three'
@@ -30,6 +31,8 @@ with sync_playwright() as p:
     page.keyboard.press('ArrowUp'); assert page.evaluate('document.activeElement.id')!='login'
     page.keyboard.press('F4'); assert page.locator('#orange-brew-panel').is_visible()
     assert 'MSE:' in page.locator('#orange-brew-panel pre').inner_text()
+    assert 'UA przy starcie:' in page.locator('#orange-brew-panel pre').inner_text()
+    assert 'Moment wstrzyknięcia:' in page.locator('#orange-brew-panel pre').inner_text()
     page.get_by_role('button',name='Test Widevine').click()
     page.wait_for_function("!document.querySelector('#orange-brew-panel pre').textContent.includes('Sprawdzanie…')",timeout=12000)
     page.keyboard.press('Escape'); assert not page.locator('#orange-brew-panel').is_visible()
@@ -38,7 +41,7 @@ with sync_playwright() as p:
     page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F4',bubbles:true,cancelable:true,repeat:true}))")
     assert not page.locator('#orange-brew-panel').is_visible()
     page.locator('#one').focus(); page.keyboard.press('F2'); page.keyboard.press('F4')
-    assert '0.2.0' in page.locator('#orange-brew-panel pre').inner_text()
+    assert '0.3.0' in page.locator('#orange-brew-panel pre').inner_text()
     assert 'Pełny ekran: API lub video niedostępne' in page.locator('#orange-brew-panel pre').inner_text()
     page.keyboard.press('Escape')
     print('Browser integration: PASS (synthetic page, navigation, input, diagnostic, EME probe completion, toggle, host guard)')

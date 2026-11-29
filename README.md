@@ -1,6 +1,6 @@
 # OTvGo6 — Orange TV Go dla TizenBrew
 
-Wersja 0.2.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
+Wersja 0.3.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
 
 ## Instalacja i aktualizacje
 W TizenBrew → Module Manager → Add GitHub Module wpisz `gekon27/OTvGo6@preview`. Usuń wcześniejszy wpis `gekon27/OTvGo6@mvp-0.1.0`, jeśli chcesz przejść na aktualizowany kanał. Po opublikowaniu stabilnej wersji użyj `gekon27/OTvGo6@main`. Kanał main nie jest jeszcze gotowy do instalacji przed scaleniem PR.
@@ -23,3 +23,12 @@ Panel pokazuje User-Agent, MSE, EME, H.264/AAC, stan elementu video i kod błęd
 
 ## Status
 Walidacja na TV i rzeczywiste odtwarzanie pozostają otwarte. Patrz [plan projektu](docs/PLAN.md).
+
+## Błąd „Twoja przeglądarka nie jest obsługiwana”
+Wersja 0.3.0 włącza wcześniejsze wstrzykiwanie skryptu i eksperymentalną zmianę navigator.userAgent na Chrome desktop, wyłącznie w głównym dokumencie Orange TV Go. Nie zmienia nagłówka HTTP ani silnika. W TizenBrew 2.0.2+ dostępne jest wcześniejsze wstrzykiwanie; wydanie 2.0.5 przywróciło obsługę zmiany UA. Jeżeli błąd nadal występuje, sprawdź ustawienia User Agent w TizenBrew i ustaw (jeżeli dostępne) dla modułu:
+
+```
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
+```
+
+Uruchom TizenBrew ponownie. W panelu (niebieski/F4) sprawdź wersję, UA przy starcie, UA JavaScript i moment wstrzyknięcia. Nie zakładaj zgodności DRM. W razie problemu z uruchomieniem po zmianie trybu wstrzykiwania użyj poprzedniej gałęzi mvp-0.1.0.

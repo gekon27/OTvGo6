@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+- Eksperymentalna identyfikacja Chrome desktop w JavaScript (tylko domena Orange TV Go).
+- Wczesne wstrzykiwanie skryptu przez TizenBrew.
+- Diagnostyka pierwotnego i efektywnego UA oraz momentu wstrzyknięcia.
+- Instrukcja ręcznej zmiany UA na poziomie TizenBrew, gdy dostępna.
+
 ## 0.2.0
 - Kanał preview i dokumentacja natywnych aktualizacji TizenBrew.
 - Pełny ekran przez zielony klawisz / F2, obsługa braku API.

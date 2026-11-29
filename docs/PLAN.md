@@ -24,3 +24,6 @@ Chromium 76 może być za stary dla aplikacji Orange. Moduł nie aktualizuje sil
 - Każde wydanie zwiększa wersję package.json i wersję wyświetlaną w diagnostyce; po aktualizacji użytkownik sprawdza numer w panelu.
 - Test urządzenia: zainstalować @preview, opublikować następną wersję, ponownie uruchomić TizenBrew i sprawdzić numer; przetestować powrót do poprzedniego identyfikatora. Nie zmieniać kanału main bez akceptacji.
 Źródła: https://github.com/reisxd/TizenBrew/issues/235 oraz https://github.com/reisxd/TizenBrew/blob/main/docs/MODULES.md
+
+## Incydent kompatybilności 0.3.0
+Test użytkownika: strona wyświetla komunikat o niewspieranej przeglądarce. Hipoteza: kontrola UA przed inicjalizacją. Eksperyment JS + ustawienie User Agent w TizenBrew; wynik niepotwierdzony. Nie modyfikować EME, mechanizmu licencji ani zabezpieczeń Orange. Jeżeli kontrola wynika z braku funkcji silnika, udokumentować brak zgodności zamiast ukrywać błąd.

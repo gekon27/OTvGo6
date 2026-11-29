@@ -16,6 +16,15 @@
   if (typeof module !== 'undefined' && module.exports && typeof window === 'undefined') { module.exports = {score:score, choose:choose}; return; }
   if (window.top !== window || !/^https:$/.test(location.protocol) || !/^(www\.)?tvgo\.orange\.pl$/i.test(location.hostname) || window.__orangeTvGoBrewV01) return;
   window.__orangeTvGoBrewV01 = true;
+  // Browser compatibility experiment only. Does not change the engine, DRM or HTTP headers.
+  var originalUA = navigator.userAgent;
+  var desktopUA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  var uaStatus = 'nie zmieniono';
+  var injectionReadyState = document.readyState;
+  try {
+    Object.defineProperty(navigator, 'userAgent', {configurable:true, get:function(){return desktopUA;}});
+    uaStatus = navigator.userAgent === desktopUA ? 'JS: desktop Chrome' : 'JS: zmiana nieaktywna';
+  } catch(e) { uaStatus = 'JS: '+(e.name || 'Error'); }
   var panel, output, previousFocus, enabled = true, status = 'Nie uruchomiono testu EME', watchedVideo, lastMediaError = 'Brak zaobserwowanego błędu';
   var selector = 'a[href],button,input:not([type="hidden"]),select,textarea,[tabindex],[role="button"],[role="link"],[role="tab"],[role="menuitem"],[contenteditable="true"]';
   function editable(el) { return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(button|submit|checkbox|radio|reset)$/i.test(el.type || '')); }
@@ -60,7 +69,7 @@
   function refresh() {
     if (!output) return;
     var v=video(), m=document.createElement('video');
-    var lines=[ 'Wersja modułu: 0.2.0', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'User-Agent: '+navigator.userAgent, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
+    var lines=[ 'Wersja modułu: 0.3.0', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
       'MSE: '+(window.MediaSource?'TAK':'NIE'), 'EME: '+(typeof navigator.requestMediaKeySystemAccess==='function'?'TAK':'NIE'),
       'H.264 / AAC: '+(m.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')||'brak deklaracji'),
       'Widevine (test możliwości): '+status, 'Element video: '+(v?'TAK':'NIE'),
@@ -102,7 +111,7 @@
     panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',probe));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));
     document.body.appendChild(panel);
     monitor();setInterval(function(){monitor();if(!panel.hidden)refresh();},2000);
-    console.info('[OrangeTVGo-Brew] 0.2.0: niebieski = diagnostyka; czerwony = nawigacja');
+    console.info('[OrangeTVGo-Brew] 0.3.0: niebieski = diagnostyka; czerwony = nawigacja');
   }
   function consume(e){e.preventDefault();e.stopImmediatePropagation();}
   function onKey(e){
