@@ -15,3 +15,12 @@ Samsung QE65Q80AA / Tizen 6.0 jest celem, nie potwierdzonym wspieranym modelem. 
 
 ## Ryzyka
 Chromium 76 może być za stary dla aplikacji Orange. Moduł nie aktualizuje silnika ani DRM. Nawet obsługa Widevine EME nie dowodzi możliwości uzyskania licencji. W przypadku niezgodności odtwarzania należy ustalić udokumentowaną, zgodną ścieżkę odtwarzania lub oznaczyć Tizen 6.0 jako niewspierany, nie obchodzić DRM.
+
+## Dystrybucja i aktualizacje (0.2.0)
+- `preview`: ruchoma gałąź testowa; publikacja po testach lokalnych, niezależnie od zatwierdzenia PR.
+- `main`: kanał stabilny, dostępny po akceptacji i walidacji sprzętowej.
+- `mvp-0.1.0`: zachowana gałąź wersji poprzedniej. Nie nadpisywać.
+- Aktualizację realizuje TizenBrew przez jsDelivr. Nie implementujemy zewnętrznego eval ani samodzielnego instalatora. Cache i zachowanie konkretnej wersji TizenBrew wymagają testu na TV.
+- Każde wydanie zwiększa wersję package.json i wersję wyświetlaną w diagnostyce; po aktualizacji użytkownik sprawdza numer w panelu.
+- Test urządzenia: zainstalować @preview, opublikować następną wersję, ponownie uruchomić TizenBrew i sprawdzić numer; przetestować powrót do poprzedniego identyfikatora. Nie zmieniać kanału main bez akceptacji.
+Źródła: https://github.com/reisxd/TizenBrew/issues/235 oraz https://github.com/reisxd/TizenBrew/blob/main/docs/MODULES.md

@@ -1,14 +1,17 @@
 # OTvGo6 — Orange TV Go dla TizenBrew
 
-Wersja 0.1.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
+Wersja 0.2.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
 
-## Instalacja
-W TizenBrew → Module Manager → Add GitHub Module wpisz `gekon27/OTvGo6@mvp-0.1.0` na czas testów (jeżeli dana wersja TizenBrew obsługuje gałęzie przez @ref). Po scaleniu: `gekon27/OTvGo6`. Następnie uruchom moduł. Nie wymaga roota ani dodatkowego serwera. Obsługa gałęzi oraz instalacja na TV nie zostały jeszcze sprawdzone.
+## Instalacja i aktualizacje
+W TizenBrew → Module Manager → Add GitHub Module wpisz `gekon27/OTvGo6@preview`. Usuń wcześniejszy wpis `gekon27/OTvGo6@mvp-0.1.0`, jeśli chcesz przejść na aktualizowany kanał. Po opublikowaniu stabilnej wersji użyj `gekon27/OTvGo6@main`. Kanał main nie jest jeszcze gotowy do instalacji przed scaleniem PR.
+
+TizenBrew pobiera manifest i skrypt z jsDelivr; aktualizacje kanału następują za pomocą mechanizmu TizenBrew, nie przez wykonywanie zdalnego kodu z dodatkowego updatera. Zamknij i ponownie uruchom TizenBrew, by sprawdzić aktualną wersję. Cache CDN może opóźniać pobranie zmian. Nie deklarujemy odświeżenia podczas aktywnego odtwarzania ani gwarantowanego czasu aktualizacji. W razie problemu użyj poprzedniej gałęzi wersjonowanej `mvp-0.1.0`. Format @preview wymaga weryfikacji na urządzeniu.
 
 ## Pilot
 - Strzałki: nawigacja przestrzenna; Enter: wybór.
 - Niebieski / F4: panel diagnostyczny, czerwony / F1: przełącz nawigację modułu.
 - Back: zamknięcie panelu; poza panelem zachowanie witryny.
+- Zielony / F2: przełącz pełny ekran HTML video, jeśli obsługiwany przez stronę i Web API.
 - Play/Pause: sterowanie widocznym odtwarzaczem HTML video, jeśli dostępny.
 - Logowanie odbywa się na oryginalnej stronie; moduł nie przechowuje ani nie przesyła danych logowania.
 

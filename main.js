@@ -60,7 +60,7 @@
   function refresh() {
     if (!output) return;
     var v=video(), m=document.createElement('video');
-    var lines=[ 'Wersja modułu: 0.1.0', 'User-Agent: '+navigator.userAgent, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
+    var lines=[ 'Wersja modułu: 0.2.0', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'User-Agent: '+navigator.userAgent, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
       'MSE: '+(window.MediaSource?'TAK':'NIE'), 'EME: '+(typeof navigator.requestMediaKeySystemAccess==='function'?'TAK':'NIE'),
       'H.264 / AAC: '+(m.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')||'brak deklaracji'),
       'Widevine (test możliwości): '+status, 'Element video: '+(v?'TAK':'NIE'),
@@ -76,6 +76,14 @@
     try {
       navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}],audioCapabilities:[{contentType:'audio/mp4; codecs="mp4a.40.2"'}],distinctiveIdentifier:'not-allowed',persistentState:'not-allowed',sessionTypes:['temporary']}]).then(function(){if(!completed){completed=true;clearTimeout(timer);status='Konfiguracja EME przyjęta (nie jest to test licencji)';refresh();}},function(e){if(!completed){completed=true;clearTimeout(timer);status='Odrzucono konfigurację: '+(e.name||'Error');refresh();}});
     } catch(e) { completed=true;clearTimeout(timer);status='Błąd: '+(e.name||'Error');refresh(); }
+  }
+  function fullscreen() {
+    var v=video(), current=document.fullscreenElement || document.webkitFullscreenElement;
+    var target=current ? document : v;
+    var fn=current ? (document.exitFullscreen || document.webkitExitFullscreen) : v && (v.requestFullscreen || v.webkitRequestFullscreen);
+    if (!fn) { lastMediaError='Pełny ekran: API lub video niedostępne'; refresh(); return; }
+    try { var result=fn.call(target); if(result && result.catch)result.catch(function(e){lastMediaError='Pełny ekran: '+(e.name||'Error');refresh();}); }
+    catch(e){lastMediaError='Pełny ekran: '+(e.name||'Error');refresh();}
   }
   function button(label, fn) {var b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);return b;}
   function closePanel(){ if(!panel)return;panel.hidden=true; if(previousFocus && visible(previousFocus)) focus(previousFocus); }
@@ -94,14 +102,15 @@
     panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',probe));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));
     document.body.appendChild(panel);
     monitor();setInterval(function(){monitor();if(!panel.hidden)refresh();},2000);
-    console.info('[OrangeTVGo-Brew] 0.1.0: niebieski = diagnostyka; czerwony = nawigacja');
+    console.info('[OrangeTVGo-Brew] 0.2.0: niebieski = diagnostyka; czerwony = nawigacja');
   }
   function consume(e){e.preventDefault();e.stopImmediatePropagation();}
   function onKey(e){
     var code=e.keyCode||e.which, key=e.key, active=document.activeElement;
-    if(code===406 || key==='ColorF3Blue' || key==='F4'){consume(e);togglePanel();return;}
+    if(code===406 || key==='ColorF3Blue' || key==='F4'){consume(e);if(!e.repeat)togglePanel();return;}
     if(panel && !panel.hidden && (code===10009 || key==='Escape' || key==='Back')){consume(e);closePanel();return;}
-    if(code===403 || key==='ColorF0Red' || key==='F1'){consume(e);enabled=!enabled;document.documentElement.classList.toggle('orange-brew-nav',enabled);if(panel && !panel.hidden)refresh();return;}
+    if((code===404 || key==='ColorF1Green' || key==='F2') && !(panel && !panel.hidden) && !editable(active)){consume(e);if(!e.repeat)fullscreen();return;}
+    if(code===403 || key==='ColorF0Red' || key==='F1'){consume(e);if(e.repeat)return;enabled=!enabled;document.documentElement.classList.toggle('orange-brew-nav',enabled);if(panel && !panel.hidden)refresh();return;}
     var dir={37:'left',38:'up',39:'right',40:'down'}[code] || {ArrowLeft:'left',ArrowUp:'up',ArrowRight:'right',ArrowDown:'down'}[key];
     if(editable(active) && !(panel && !panel.hidden) && !(active.tagName==='INPUT' && (dir==='up' || dir==='down') && !/^(number|range|date|time)$/i.test(active.type)))return;
     // In normal mode allow the page's own handlers first. The overlay uses capture.
@@ -113,7 +122,7 @@
       else {try {var p=v.play();if(p && p.catch)p.catch(function(e){lastMediaError='play(): '+(e.name||'Error');});}catch(e){lastMediaError='play(): '+(e.name||'Error');}}
     }
   }
-  document.addEventListener('keydown',function(e){if(panel && !panel.hidden || [403,406].indexOf(e.keyCode)>=0 || e.key==='F1' || e.key==='F4')onKey(e);},true);
-  window.addEventListener('keydown',function(e){if(!(panel && !panel.hidden))onKey(e);},false);
+  document.addEventListener('keydown',function(e){if(panel && !panel.hidden || [403,404,406].indexOf(e.keyCode)>=0 || ['ColorF0Red','ColorF1Green','ColorF3Blue','F1','F2','F4'].indexOf(e.key)>=0)onKey(e);},true);
+  window.addEventListener('keydown',function(e){if(!e.defaultPrevented && !(panel && !panel.hidden))onKey(e);},false);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 }());
