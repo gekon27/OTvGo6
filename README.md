@@ -32,3 +32,6 @@ Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)
 ```
 
 Uruchom TizenBrew ponownie. W panelu (niebieski/F4) sprawdź wersję, UA przy starcie, UA JavaScript i moment wstrzyknięcia. Nie zakładaj zgodności DRM. W razie problemu z uruchomieniem po zmianie trybu wstrzykiwania użyj poprzedniej gałęzi mvp-0.1.0.
+
+## Weryfikacja publikacji CDN
+Po opublikowaniu preview/main workflow `Verify CDN publication` wykonuje testy, próbuje odświeżyć dwa pliki i porównuje SHA-256 manifestu oraz skryptu pobranego z CDN z plikami opublikowanego commita. Ręcznie: `npm run cdn:check -- preview --purge` (Node 22). Bez `--purge` sprawdza bez czyszczenia. Kod wyjścia 1 oznacza brak potwierdzenia aktualizacji. jsDelivr może wymagać autoryzacji purge i nie gwarantuje natychmiastowego odświeżenia gałęzi; dokumentacja: https://www.jsdelivr.com/documentation. W razie pilnego testu można użyć dokładnego SHA commita jako ref (jeśli TizenBrew obsługuje takie refy). Powrót do @preview jest potrzebny, aby ponownie otrzymywać aktualizacje.

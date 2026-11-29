@@ -17,6 +17,7 @@
     "MediaPause"
   ],
   "scripts": {
-    "test": "node --check main.js && node tests/unit.cjs"
+    "test": "node --check main.js && node tests/unit.cjs && node --test tests/cdn.test.mjs",
+    "cdn:check": "node scripts/check-cdn.mjs"
   }
 }

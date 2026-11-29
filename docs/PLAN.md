@@ -27,3 +27,6 @@ Chromium 76 może być za stary dla aplikacji Orange. Moduł nie aktualizuje sil
 
 ## Incydent kompatybilności 0.3.0
 Test użytkownika: strona wyświetla komunikat o niewspieranej przeglądarce. Hipoteza: kontrola UA przed inicjalizacją. Eksperyment JS + ustawienie User Agent w TizenBrew; wynik niepotwierdzony. Nie modyfikować EME, mechanizmu licencji ani zabezpieczeń Orange. Jeżeli kontrola wynika z braku funkcji silnika, udokumentować brak zgodności zamiast ukrywać błąd.
+
+## Kontrola dystrybucji
+Workflow po push na preview/main wykonuje testy, best-effort purge i weryfikację SHA-256 obu plików. Nie wykonuje zdalnego kodu ani nie korzysta z sekretów. Niepowodzenie odświeżenia jest jawne. Brak gwarancji odświeżenia po stronie jsDelivr; test na TV nadal wymagany.
