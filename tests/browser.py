@@ -1,0 +1,39 @@
+"""Offline synthetic integration test; does not contact Orange or use credentials."""
+from pathlib import Path
+import os
+from playwright.sync_api import sync_playwright
+root = Path(__file__).resolve().parents[1]
+fixture = '''<!doctype html><html><head><meta charset="utf-8"></head><body>
+<div style="display:flex"><button id="one">One</button><button id="two">Two</button><div id="three" role="button" tabindex="0">Three</div></div>
+<input id="login" style="display:block;margin-top:100px" aria-label="login">
+<script>window.clicks=0;document.getElementById('three').onclick=function(){window.clicks++}</script></body></html>'''
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'), args=['--no-sandbox'])
+    page = browser.new_page(viewport={'width':1280,'height':720})
+    page.set_content(fixture)
+    original=(root/'main.js').read_text()
+    page.add_script_tag(content=original)
+    assert page.locator('#orange-brew-panel').count()==0
+    # Replace only the HTTPS/origin gate in the test copy so no network is needed.
+    start=original.index(' || !/^https:$/.test(location.protocol)')
+    end=original.index(' || window.__orangeTvGoBrewV01',start)
+    test_copy=original[:start]+original[end:]
+    page.add_script_tag(content=test_copy)
+    page.add_script_tag(content=test_copy)
+    assert page.locator('#orange-brew-panel').count()==1
+    page.locator('#one').focus(); page.keyboard.press('ArrowRight')
+    assert page.evaluate('document.activeElement.id')=='two'
+    page.keyboard.press('ArrowRight'); assert page.evaluate('document.activeElement.id')=='three'
+    page.keyboard.press('Enter'); assert page.evaluate('window.clicks')==1
+    page.locator('#login').focus(); page.keyboard.type('test'); page.keyboard.press('ArrowLeft')
+    assert page.locator('#login').input_value()=='test' and page.evaluate('document.activeElement.id')=='login'
+    page.keyboard.press('ArrowUp'); assert page.evaluate('document.activeElement.id')!='login'
+    page.keyboard.press('F4'); assert page.locator('#orange-brew-panel').is_visible()
+    assert 'MSE:' in page.locator('#orange-brew-panel pre').inner_text()
+    page.get_by_role('button',name='Test Widevine').click()
+    page.wait_for_function("!document.querySelector('#orange-brew-panel pre').textContent.includes('Sprawdzanie…')",timeout=12000)
+    page.keyboard.press('Escape'); assert not page.locator('#orange-brew-panel').is_visible()
+    page.keyboard.press('F1'); assert not page.locator('html').evaluate("el=>el.classList.contains('orange-brew-nav')")
+    page.keyboard.press('F1'); assert page.locator('html').evaluate("el=>el.classList.contains('orange-brew-nav')")
+    print('Browser integration: PASS (synthetic page, navigation, input, diagnostic, EME probe completion, toggle, host guard)')
+    browser.close()
