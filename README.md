@@ -3,7 +3,7 @@
 Wersja 0.1.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
 
 ## Instalacja
-W TizenBrew → Module Manager → Add GitHub Module wpisz `gekon27/OTvGo6@feat/tizenbrew-mvp` na czas testów (jeżeli dana wersja TizenBrew obsługuje gałęzie przez @ref). Po scaleniu: `gekon27/OTvGo6`. Następnie uruchom moduł. Nie wymaga roota ani dodatkowego serwera. Obsługa gałęzi oraz instalacja na TV nie zostały jeszcze sprawdzone.
+W TizenBrew → Module Manager → Add GitHub Module wpisz `gekon27/OTvGo6@mvp-0.1.0` na czas testów (jeżeli dana wersja TizenBrew obsługuje gałęzie przez @ref). Po scaleniu: `gekon27/OTvGo6`. Następnie uruchom moduł. Nie wymaga roota ani dodatkowego serwera. Obsługa gałęzi oraz instalacja na TV nie zostały jeszcze sprawdzone.
 
 ## Pilot
 - Strzałki: nawigacja przestrzenna; Enter: wybór.
