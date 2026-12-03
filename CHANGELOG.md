@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.4.0
+- Widoczny identyfikator wersji i przycisk diagnostyki na rozpoznanym ekranie niewspieranej przeglądarki.
+- Przywracanie panelu i przycisku po usunięciu przez SPA, odpinanie listenera video po zniknięciu odtwarzacza.
+- Diagnostyka rozpoznanego komunikatu i platformy, dodatkowy scenariusz testowy offline.
+- Osobny ref `v0.4.0-test` do testów przy nieaktualnym cache preview.
+
+## 0.3.0
+- Eksperymentalna identyfikacja Chrome desktop w JavaScript (tylko domena Orange TV Go).
+- Wczesne wstrzykiwanie skryptu przez TizenBrew.
+- Diagnostyka pierwotnego i efektywnego UA oraz momentu wstrzyknięcia.
+- Instrukcja ręcznej zmiany UA na poziomie TizenBrew, gdy dostępna.
+
+## 0.2.0
+- Kanał preview i dokumentacja natywnych aktualizacji TizenBrew.
+- Pełny ekran przez zielony klawisz / F2, obsługa braku API.
+- Ignorowanie powtórzeń klawiszy przełączających; obsługa nazw kolorowych klawiszy w fazie capture.
+- Informacja o aktualizacjach w diagnostyce; rozszerzone testy syntetyczne.
+
+## 0.1.0
+- Pierwszy moduł nawigacji i diagnostyki.

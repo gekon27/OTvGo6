@@ -1,5 +1,40 @@
-# OTvGo6
+# OTvGo6 — Orange TV Go dla TizenBrew
 
-Nieoficjalny moduł TizenBrew dla Orange TV Go, z naciskiem na Tizen 6.0 i obsługę pilotem.
+Wersja 0.4.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
 
-Projekt eksperymentalny. Wymaga własnego aktywnego abonamentu Orange. Nie omija DRM ani ograniczeń usługi.
+## Instalacja i aktualizacje
+W TizenBrew → Module Manager → Add GitHub Module wpisz `gekon27/OTvGo6@preview`. Usuń wcześniejszy wpis `gekon27/OTvGo6@mvp-0.1.0`, jeśli chcesz przejść na aktualizowany kanał. Po opublikowaniu stabilnej wersji użyj `gekon27/OTvGo6@main`. Kanał main nie jest jeszcze gotowy do instalacji przed scaleniem PR.
+
+TizenBrew pobiera manifest i skrypt z jsDelivr; aktualizacje kanału następują za pomocą mechanizmu TizenBrew, nie przez wykonywanie zdalnego kodu z dodatkowego updatera. Zamknij i ponownie uruchom TizenBrew, by sprawdzić aktualną wersję. Cache CDN może opóźniać pobranie zmian. Nie deklarujemy odświeżenia podczas aktywnego odtwarzania ani gwarantowanego czasu aktualizacji. W razie problemu użyj poprzedniej gałęzi wersjonowanej `mvp-0.1.0`. Format @preview wymaga weryfikacji na urządzeniu.
+
+## Pilot
+- Strzałki: nawigacja przestrzenna; Enter: wybór.
+- Niebieski / F4: panel diagnostyczny, czerwony / F1: przełącz nawigację modułu.
+- Back: zamknięcie panelu; poza panelem zachowanie witryny.
+- Zielony / F2: przełącz pełny ekran HTML video, jeśli obsługiwany przez stronę i Web API.
+- Play/Pause: sterowanie widocznym odtwarzaczem HTML video, jeśli dostępny.
+- Logowanie odbywa się na oryginalnej stronie; moduł nie przechowuje ani nie przesyła danych logowania.
+
+## Diagnostyka
+Panel pokazuje User-Agent, MSE, EME, H.264/AAC, stan elementu video i kod błędu. Test Widevine sprawdza akceptację konfiguracji EME, nie licencję ani rzeczywistą możliwość odtwarzania Orange. Brak obsługi jednej konfiguracji nie dowodzi całkowitego braku DRM. Jeżeli strona jest pusta lub skrypt nie zostaje wstrzyknięty, niebieski klawisz nie zadziała. Wtedy potrzebna będzie diagnostyka z TizenBrew / Web Inspector.
+
+## Testy
+`npm test` (Node.js 18+). Test integracyjny offline: `python -m pip install playwright`, następnie `python tests/browser.py` z zainstalowanym Chromium; ustaw CHROMIUM_PATH w razie potrzeby. Test syntetyczny nie sprawdza strony Orange, DRM ani realnego pilota.
+
+## Status
+Walidacja na TV i rzeczywiste odtwarzanie pozostają otwarte. Patrz [plan projektu](docs/PLAN.md).
+
+## Błąd „Twoja przeglądarka nie jest obsługiwana”
+Wersja 0.3.0 włącza wcześniejsze wstrzykiwanie skryptu i eksperymentalną zmianę navigator.userAgent na Chrome desktop, wyłącznie w głównym dokumencie Orange TV Go. Nie zmienia nagłówka HTTP ani silnika. W TizenBrew 2.0.2+ dostępne jest wcześniejsze wstrzykiwanie; wydanie 2.0.5 przywróciło obsługę zmiany UA. Jeżeli błąd nadal występuje, sprawdź ustawienia User Agent w TizenBrew i ustaw (jeżeli dostępne) dla modułu:
+
+```
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
+```
+
+Uruchom TizenBrew ponownie. W panelu (niebieski/F4) sprawdź wersję, UA przy starcie, UA JavaScript i moment wstrzyknięcia. Nie zakładaj zgodności DRM. W razie problemu z uruchomieniem po zmianie trybu wstrzykiwania użyj poprzedniej gałęzi mvp-0.1.0.
+
+## Weryfikacja publikacji CDN
+Po opublikowaniu preview/main workflow `Verify CDN publication` wykonuje testy, próbuje odświeżyć dwa pliki i porównuje SHA-256 manifestu oraz skryptu pobranego z CDN z plikami opublikowanego commita. Ręcznie: `npm run cdn:check -- preview --purge` (Node 22). Bez `--purge` sprawdza bez czyszczenia. Kod wyjścia 1 oznacza brak potwierdzenia aktualizacji. jsDelivr może wymagać autoryzacji purge i nie gwarantuje natychmiastowego odświeżenia gałęzi; dokumentacja: https://www.jsdelivr.com/documentation. W razie pilnego testu można użyć dokładnego SHA commita jako ref (jeśli TizenBrew obsługuje takie refy). Powrót do @preview jest potrzebny, aby ponownie otrzymywać aktualizacje.
+
+## Test bez starego cache — 0.4.0
+Jeśli preview pokazuje poprzednią wersję, dodaj tymczasowo moduł GitHub `gekon27/OTvGo6@v0.4.0-test`. To oddzielny ref wydania testowego, którego nie aktualizujemy. Po potwierdzeniu działania wróć do `@preview`. Na stronie błędu przeglądarki powinna pojawić się etykieta OTvGo6 0.4.0 — Diagnostyka, jeżeli skrypt został poprawnie wstrzyknięty. Brak etykiety nie dowodzi, że moduł nie działa: możliwe są ograniczenia czasu wstrzyknięcia lub inna treść strony. Panel nadal otwiera niebieski przycisk / F4. Nie ukrywamy komunikatu Orange.
