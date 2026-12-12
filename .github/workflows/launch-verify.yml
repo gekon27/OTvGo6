@@ -1,0 +1,27 @@
+name: Verify launch module
+on:
+  push:
+    branches: [launch, late]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const p=JSON.parse(fs.readFileSync('package.json'));
+          const files=['package.json',p.packageType==='app'?p.appPath:p.main];
+          for(const file of files){
+            const r=await fetch('https://cdn.jsdelivr.net/gh/gekon27/OTvGo6@'+process.env.GITHUB_REF_NAME+'/'+file,{signal:AbortSignal.timeout(15000)});
+            const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+            if(!r.ok||hash(Buffer.from(await r.arrayBuffer()))!==hash(fs.readFileSync(file)))throw Error(file+' CDN mismatch HTTP '+r.status);
+            console.log(file+' HTTP 200 MATCH');
+          }
+          JS
