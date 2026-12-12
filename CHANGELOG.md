@@ -33,3 +33,6 @@
 
 ## 0.8.0
 - Natywny UA, poprawki nawigacji, zachowanie IME, naprawa stylu po zmianach SPA.
+
+## 0.9.0
+- Pasywna obserwacja odtwarzacza i postępu, poprawki logowania/IME, brak ingerencji w sesję.

@@ -47,3 +47,6 @@ Panel reaguje na Enter, także gdy webview nie generuje natywnego kliknięcia; p
 
 ## 0.8.0
 Domyślnie pozostawia natywny User-Agent. Poprawki focus, odłączonych elementów DOM, obsługi IME i wyłączania sterowania odtwarzaczem. Wersja eksperymentalna 0.6 pozostaje dostępna do porównania; nie zakładamy, że zmiana UA zapewnia kompatybilność.
+
+## 0.9.0
+Logowanie pozostaje w oficjalnej witrynie. Nie przechwytujemy sesji, cookies, haseł ani żądań. Liczniki zdarzeń HTML video (w tym waitingforkey i encrypted) pomagają rozróżnić blokadę DRM od buforowania i błędów dekodera. Resetują się przy wymianie odtwarzacza. Nie odczytują danych zdarzenia encrypted.
