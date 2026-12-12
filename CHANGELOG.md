@@ -30,3 +30,6 @@
 - Obsługa Enter i przewijania panelu, zapamiętanie wczesnego otwarcia, izolacja skrótu od nawigacji.
 - Rozpoznawanie kodów pilota bez zapisu tekstu, test konfiguracji PlayReady oraz Widevine z ochroną przed równoległymi wynikami.
 - Rozszerzenie testu przeglądarkowego.
+
+## 0.8.0
+- Natywny UA, poprawki nawigacji, zachowanie IME, naprawa stylu po zmianach SPA.

@@ -18,10 +18,11 @@ with sync_playwright() as p:
     start=original.index(' || !/^https:$/.test(location.protocol)')
     end=original.index(' || window.__orangeTvGoBrewV01',start)
     test_copy=original[:start]+original[end:]
+    native_ua=page.evaluate('navigator.userAgent')
     page.add_script_tag(content=test_copy)
     page.add_script_tag(content=test_copy)
     assert page.locator('#orange-brew-panel').count()==1
-    assert page.evaluate('navigator.userAgent') == 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+    assert page.evaluate('navigator.userAgent') == native_ua
     page.locator('#one').focus(); page.keyboard.press('ArrowRight')
     assert page.evaluate('document.activeElement.id')=='two'
     page.keyboard.press('ArrowRight'); assert page.evaluate('document.activeElement.id')=='three'
@@ -45,7 +46,7 @@ with sync_playwright() as p:
     page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F4',bubbles:true,cancelable:true,repeat:true}))")
     assert not page.locator('#orange-brew-panel').is_visible()
     page.locator('#one').focus(); page.keyboard.press('F2'); page.keyboard.press('F4')
-    assert '0.6.0' in page.locator('#orange-brew-panel pre').inner_text()
+    assert '0.8.0' in page.locator('#orange-brew-panel pre').inner_text()
     assert 'Pełny ekran: API lub video niedostępne' in page.locator('#orange-brew-panel pre').inner_text()
     page.keyboard.press('Escape')
     assert page.locator('#orange-brew-shortcut').is_visible()

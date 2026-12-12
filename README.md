@@ -44,3 +44,6 @@ Etykieta diagnostyczna jest dostępna także na stronach bez elementu video. Pan
 
 ## 0.6.0 — pilot i DRM
 Panel reaguje na Enter, także gdy webview nie generuje natywnego kliknięcia; przyciski panelu nie przepuszczają zdarzeń do strony. Strzałki przy krawędzi panelu przewijają raport. Skrót diagnostyczny nie zakłóca zwykłej nawigacji, jeżeli istnieją inne elementy. Wczesne naciśnięcie niebieskiego przycisku jest zapamiętane. Testy Widevine i PlayReady sprawdzają wyłącznie akceptację konfiguracji EME; nie wysyłają żądań licencji. Diagnostyka wyświetla tylko rozpoznane kody/nazwy pilota, nigdy tekst wpisywany przez użytkownika.
+
+## 0.8.0
+Domyślnie pozostawia natywny User-Agent. Poprawki focus, odłączonych elementów DOM, obsługi IME i wyłączania sterowania odtwarzaczem. Wersja eksperymentalna 0.6 pozostaje dostępna do porównania; nie zakładamy, że zmiana UA zapewnia kompatybilność.
