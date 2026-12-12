@@ -31,7 +31,7 @@
     if(e.target===window){pageErrorCount++;lastPageError=(e.error && /^(TypeError|SyntaxError|ReferenceError|RangeError|Error)$/.test(e.error.name))?e.error.name:'Error';}
   },true);
   window.addEventListener('unhandledrejection',function(){rejectionCount++;});
-  var panel, output, shortcut, previousFocus, enabled = true, status = 'Nie uruchomiono testu EME', watchedVideo, lastMediaError = 'Brak zaobserwowanego błędu';
+  var panel, output, shortcut, previousFocus, pendingPanel=false, probeGeneration=0, lastRemoteKey='brak', enabled = true, status = 'Nie uruchomiono testu EME', watchedVideo, lastMediaError = 'Brak zaobserwowanego błędu';
   var selector = 'a[href],button,input:not([type="hidden"]),select,textarea,[tabindex],[role="button"],[role="link"],[role="tab"],[role="menuitem"],[contenteditable="true"]';
   function editable(el) { return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(button|submit|checkbox|radio|reset)$/i.test(el.type || '')); }
   function visible(el) {
@@ -40,7 +40,11 @@
     return r.width > 2 && r.height > 2 && c.visibility !== 'hidden' && c.display !== 'none' && Number(c.opacity) !== 0;
   }
   function center(el) { var r=el.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; }
-  function candidates() { return Array.prototype.slice.call((panel && !panel.hidden ? panel : document).querySelectorAll(selector)).filter(visible); }
+  function candidates() {
+    var items=Array.prototype.slice.call((panel && !panel.hidden ? panel : document).querySelectorAll(selector)).filter(visible);
+    if(panel && panel.hidden && items.length>1)items=items.filter(function(el){return el!==shortcut;});
+    return items;
+  }
   function focus(el) {
     if (!el) return false;
     if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) el.setAttribute('tabindex','-1');
@@ -76,23 +80,26 @@
   function refresh() {
     if (!output) return;
     var v=video(), m=document.createElement('video');
-    var lines=[ 'Wersja modułu: 0.5.0', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'Komunikat o przeglądarce: '+(unsupported()?'TAK':'NIE / nie wykryto'), 'Platforma: '+navigator.platform, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
+    var lines=[ 'Wersja modułu: 0.6.0', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'Komunikat o przeglądarce: '+(unsupported()?'TAK':'NIE / nie wykryto'), 'Platforma: '+navigator.platform, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
       'Błędy JS: '+pageErrorCount+' / ostatni typ: '+lastPageError, 'Błędy ładowania skryptów: '+scriptLoadFailures, 'Nieobsłużone Promise: '+rejectionCount,
       'MSE: '+(window.MediaSource?'TAK':'NIE'), 'MSE H.264: '+(window.MediaSource && typeof MediaSource.isTypeSupported==='function' && MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E"')?'TAK':'NIE'), 'EME: '+(typeof navigator.requestMediaKeySystemAccess==='function'?'TAK':'NIE'),
       'H.264 / AAC: '+(m.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')||'brak deklaracji'),
-      'Widevine (test możliwości): '+status, 'Element video: '+(v?'TAK':'NIE'),
+      'DRM (test możliwości): '+status, 'Element video: '+(v?'TAK':'NIE'),
       'Czas odtwarzania: '+(v?Math.floor(v.currentTime)+' s / '+v.videoWidth+'x'+v.videoHeight:'n/d'),
       'Stan odtwarzacza: '+(v?'readyState='+v.readyState+', networkState='+v.networkState+', paused='+v.paused:'n/d'),
-      'Ostatni błąd: '+lastMediaError, 'Nawigacja pilota: '+(enabled?'WŁ.':'WYŁ.') ];
+      'Ostatni błąd: '+lastMediaError, 'Ostatni klawisz pilota: '+lastRemoteKey, 'Nawigacja pilota: '+(enabled?'WŁ.':'WYŁ.') ];
     output.textContent=lines.join('\n');
   }
-  function probe() {
+  function probe(keySystem) {
+    keySystem=typeof keySystem==='string'?keySystem:'com.widevine.alpha';
+    var generation=++probeGeneration;
+    function current(){return generation===probeGeneration;}
     if(typeof navigator.requestMediaKeySystemAccess!=='function'){status='API niedostępne'; refresh(); return;}
-    status='Sprawdzanie…'; refresh();
+    status='Sprawdzanie… '+keySystem; refresh();
     var completed=false;
-    var timer=setTimeout(function(){if(!completed){completed=true;status='Przekroczono czas testu';refresh();}},8000);
+    var timer=setTimeout(function(){if(!completed && current()){completed=true;status='Przekroczono czas testu';refresh();}},8000);
     try {
-      navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}],audioCapabilities:[{contentType:'audio/mp4; codecs="mp4a.40.2"'}],distinctiveIdentifier:'not-allowed',persistentState:'not-allowed',sessionTypes:['temporary']}]).then(function(){if(!completed){completed=true;clearTimeout(timer);status='Konfiguracja EME przyjęta (nie jest to test licencji)';refresh();}},function(e){if(!completed){completed=true;clearTimeout(timer);status='Odrzucono konfigurację: '+(e.name||'Error');refresh();}});
+      navigator.requestMediaKeySystemAccess(keySystem,[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}],audioCapabilities:[{contentType:'audio/mp4; codecs="mp4a.40.2"'}],distinctiveIdentifier:'not-allowed',persistentState:'not-allowed',sessionTypes:['temporary']}]).then(function(){if(!completed && current()){completed=true;clearTimeout(timer);status=keySystem+': konfiguracja EME przyjęta (nie jest to test licencji)';refresh();}},function(e){if(!completed && current()){completed=true;clearTimeout(timer);status=keySystem+': odrzucono konfigurację: '+(e.name||'Error');refresh();}});
     } catch(e) { completed=true;clearTimeout(timer);status='Błąd: '+(e.name||'Error');refresh(); }
   }
   function fullscreen() {
@@ -106,7 +113,7 @@
   function button(label, fn) {var b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);return b;}
   function closePanel(){ if(!panel)return;panel.hidden=true; keepMounted(); if(previousFocus && visible(previousFocus)) focus(previousFocus); }
   function togglePanel(){
-    if(!panel)return;
+    if(!panel){pendingPanel=!pendingPanel;return;}
     if(!panel.hidden){closePanel();return;}
     previousFocus=document.activeElement;panel.hidden=false;keepMounted();refresh();focus(panel.querySelector('button'));
   }
@@ -129,20 +136,22 @@
     panel=document.createElement('section');panel.id='orange-brew-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Diagnostyka Orange TV Go');
     var h=document.createElement('h2');h.textContent='Orange TV Go • diagnostyka';panel.appendChild(h);
     output=document.createElement('pre');panel.appendChild(output);
-    panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',probe));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));
+    panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',function(){probe('com.widevine.alpha');}));panel.appendChild(button('Test PlayReady',function(){probe('com.microsoft.playready');}));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));
     document.body.appendChild(panel);
-    shortcut=button('OTvGo6 0.5.0 — Diagnostyka',togglePanel);
+    shortcut=button('OTvGo6 0.6.0 — Diagnostyka',togglePanel);
     shortcut.id='orange-brew-shortcut';
     shortcut.hidden=true;
     shortcut.style.cssText='position:fixed;bottom:24px;right:24px;z-index:2147483646;background:#171717;color:#fff;border:2px solid #ff7900;border-radius:8px;padding:12px 18px;font:18px Arial,sans-serif;cursor:pointer;';
     document.body.appendChild(shortcut);
-    monitor();keepMounted();
+    monitor();keepMounted();if(pendingPanel){pendingPanel=false;togglePanel();}
     setInterval(function(){monitor();keepMounted();if(!panel.hidden)refresh();},2000);
-    console.info('[OrangeTVGo-Brew] 0.5.0: niebieski = diagnostyka; czerwony = nawigacja');
+    console.info('[OrangeTVGo-Brew] 0.6.0: niebieski = diagnostyka; czerwony = nawigacja');
   }
   function consume(e){e.preventDefault();e.stopImmediatePropagation();}
   function onKey(e){
     var code=e.keyCode||e.which, key=e.key, active=document.activeElement;
+    if([37,38,39,40,13,403,404,406,10009,10252,415,19].indexOf(code)>=0)lastRemoteKey=String(code);
+    else if(/^(Arrow(Left|Right|Up|Down)|Enter|Escape|Back|F[124]|ColorF[013](Red|Green|Blue)|Media(PlayPause|Play|Pause))$/.test(key||''))lastRemoteKey=key;
     if(code===406 || key==='ColorF3Blue' || key==='F4'){consume(e);if(!e.repeat)togglePanel();return;}
     if(panel && !panel.hidden && (code===10009 || key==='Escape' || key==='Back')){consume(e);closePanel();return;}
     if((code===404 || key==='ColorF1Green' || key==='F2') && !(panel && !panel.hidden) && !editable(active)){consume(e);if(!e.repeat)fullscreen();return;}
@@ -150,7 +159,11 @@
     var dir={37:'left',38:'up',39:'right',40:'down'}[code] || {ArrowLeft:'left',ArrowUp:'up',ArrowRight:'right',ArrowDown:'down'}[key];
     if(editable(active) && !(panel && !panel.hidden) && !(active.tagName==='INPUT' && (dir==='up' || dir==='down') && !/^(number|range|date|time)$/i.test(active.type)))return;
     // In normal mode allow the page's own handlers first. The overlay uses capture.
-    if(dir && (enabled || (panel && !panel.hidden)) && !e.defaultPrevented && move(dir)){consume(e);return;}
+    if(dir && (enabled || (panel && !panel.hidden)) && !e.defaultPrevented){
+      if(move(dir)){consume(e);return;}
+      if(panel && !panel.hidden){if(dir==='down'||dir==='up')panel.scrollTop+=(dir==='down'?1:-1)*100;consume(e);return;}
+    }
+    if((code===13 || key==='Enter') && active && panel && !panel.hidden && panel.contains(active) && active.tagName==='BUTTON'){consume(e);if(!e.repeat)active.click();return;}
     if((code===13 || key==='Enter') && active && (enabled || (panel && !panel.hidden)) && !e.defaultPrevented && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(active.tagName) && active.matches(selector) && visible(active)){consume(e);active.click();return;}
     if((code===10252 || code===415 || code===19 || key==='MediaPlayPause' || key==='MediaPlay' || key==='MediaPause') && !e.defaultPrevented && !(panel && !panel.hidden)){
       var v=video();if(!v)return;consume(e);

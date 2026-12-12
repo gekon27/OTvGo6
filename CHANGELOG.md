@@ -25,3 +25,8 @@
 - Diagnostic launcher visible without video, including blank/unsupported pages when injection works.
 - Privacy-safe JavaScript and script-load error counters, MSE codec and video progress checks.
 - Synthetic browser test updated; hardware playback not verified.
+
+## 0.6.0
+- Obsługa Enter i przewijania panelu, zapamiętanie wczesnego otwarcia, izolacja skrótu od nawigacji.
+- Rozpoznawanie kodów pilota bez zapisu tekstu, test konfiguracji PlayReady oraz Widevine z ochroną przed równoległymi wynikami.
+- Rozszerzenie testu przeglądarkowego.
