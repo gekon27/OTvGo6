@@ -2,6 +2,7 @@ name: Verify launch module
 on:
   push:
     branches: [launch, late]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -27,10 +28,29 @@ jobs:
           import crypto from 'node:crypto';
           const p=JSON.parse(fs.readFileSync('package.json'));
           const files=['package.json',p.packageType==='app'?p.appPath:p.main];
+          const root='/gh/gekon27/OTvGo6@'+process.env.GITHUB_REF_NAME+'/';
+          const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
           for(const file of files){
-            const r=await fetch('https://cdn.jsdelivr.net/gh/gekon27/OTvGo6@'+process.env.GITHUB_REF_NAME+'/'+file,{signal:AbortSignal.timeout(15000)});
-            const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-            if(!r.ok||hash(Buffer.from(await r.arrayBuffer()))!==hash(fs.readFileSync(file)))throw Error(file+' CDN mismatch HTTP '+r.status);
-            console.log(file+' HTTP 200 MATCH');
+            try{
+              const r=await fetch('https://purge.jsdelivr.net'+root+file,{signal:AbortSignal.timeout(15000)});
+              console.log('Purge '+file+' HTTP '+r.status);await r.arrayBuffer();
+            }catch(e){console.log('Purge request failed: '+e.message);}
           }
+          let verified=false;
+          for(let attempt=1;attempt<=8;attempt++){
+            let all=true;
+            for(const file of files){
+              try{
+                const r=await fetch('https://cdn.jsdelivr.net'+root+file,{signal:AbortSignal.timeout(15000)});
+                const actual=Buffer.from(await r.arrayBuffer());
+                const match=r.ok&&hash(actual)===hash(fs.readFileSync(file));
+                console.log('Attempt '+attempt+' '+file+' HTTP '+r.status+' '+(match?'MATCH':'MISMATCH'));
+                if(!match)all=false;
+              }catch(e){all=false;console.log(file+' '+e.message);}
+            }
+            if(all){verified=true;break;}
+            if(attempt<8)await new Promise(r=>setTimeout(r,15000));
+          }
+          if(!verified)throw Error('CDN still stale; do not report publication as verified');
+          console.log('CDN manifest and payload verified');
           JS
