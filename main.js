@@ -20,12 +20,33 @@
   var originalUA = navigator.userAgent;
   var uaStatus = 'bez modyfikacji';
   var injectionReadyState = document.readyState;
-  var pageErrorCount=0, scriptLoadFailures=0, rejectionCount=0, lastPageError='brak';
+  var pageErrorCount=0, scriptLoadFailures=0, rejectionCount=0, lastPageError='brak', lastErrorKind='brak', lastRejectionKind='brak';
+  function classifyError(value){
+    var name='', message='';
+    try{name=value&&typeof value.name==='string'?value.name:'';message=typeof value==='string'?value:value&&typeof value.message==='string'?value.message:'';}catch(e){}
+    var kinds=['TypeError','SyntaxError','ReferenceError','NotSupportedError','SecurityError','NetworkError','AbortError','QuotaExceededError','NotAllowedError'];
+    var base=kinds.indexOf(name)>=0?name:'Error';
+    if(/not a function|undefined is not a function/i.test(message))return base+' / brak funkcji';
+    if(/unexpected token|unexpected identifier/i.test(message))return base+' / składnia';
+    if(/failed to fetch|network error|load failed/i.test(message))return base+' / sieć';
+    if(/cannot read propert|cannot access/i.test(message))return base+' / dostęp do właściwości';
+    return base;
+  }
+  function capabilities(){
+    var tests=[['fetch',typeof window.fetch==='function'],['Promise.allSettled',typeof Promise!=='undefined'&&typeof Promise.allSettled==='function'],['AbortController',typeof window.AbortController==='function'],['URLSearchParams',typeof window.URLSearchParams==='function'],['Object.fromEntries',typeof Object.fromEntries==='function'],['Array.flat',typeof Array.prototype.flat==='function'],['String.replaceAll',typeof String.prototype.replaceAll==='function'],['structuredClone',typeof window.structuredClone==='function'],['TextEncoder',typeof window.TextEncoder==='function'],['crypto.subtle',!!(window.crypto&&window.crypto.subtle)],['IndexedDB',!!window.indexedDB],['WebAssembly',typeof window.WebAssembly==='object'],['Intl',typeof window.Intl==='object'],['ResizeObserver',typeof window.ResizeObserver==='function']];
+    return tests.filter(function(x){return !x[1];}).map(function(x){return x[0];}).join(', ')||'brak w tej liście';
+  }
+  function pageState(){
+    if(!document.body)return 'brak body';
+    var sample=(document.body.innerText||'').slice(0,2000);
+    if(/błąd aplikacji|wystąpił błąd aplikacji|application error/i.test(sample))return 'ekran błędu aplikacji';
+    return unsupported()?'ekran niewspieranej przeglądarki':'nie rozpoznano komunikatu';
+  }
   window.addEventListener('error',function(e){
     if(e.target && e.target.tagName==='SCRIPT'){scriptLoadFailures++;return;}
-    if(e.target===window){pageErrorCount++;lastPageError=(e.error && /^(TypeError|SyntaxError|ReferenceError|RangeError|Error)$/.test(e.error.name))?e.error.name:'Error';}
+    if(e.target===window){pageErrorCount++;lastErrorKind=classifyError(e.error||e.message);lastPageError=(e.error && /^(TypeError|SyntaxError|ReferenceError|RangeError|Error)$/.test(e.error.name))?e.error.name:'Error';}
   },true);
-  window.addEventListener('unhandledrejection',function(){rejectionCount++;});
+  window.addEventListener('unhandledrejection',function(e){rejectionCount++;lastRejectionKind=classifyError(e.reason);});
   var styleNode, panel, output, shortcut, previousFocus, pendingPanel=false, probeGeneration=0, lastRemoteKey='brak', enabled = true, status = 'Nie uruchomiono testu EME', watchedVideo, lastMediaError = 'Brak zaobserwowanego błędu';
   var mediaEvents=['loadedmetadata','playing','waiting','stalled','pause','ended','encrypted','waitingforkey','error'];
   var eventCounts={}, lastEvent='brak', progressStart=null, progressHigh=0;
@@ -81,8 +102,8 @@
   function refresh() {
     if (!output) return;
     var v=video(), m=document.createElement('video');
-    var lines=[ 'Wersja modułu: 1.0.0-rc.1', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'Komunikat o przeglądarce: '+(unsupported()?'TAK':'NIE / nie wykryto'), 'Platforma: '+navigator.platform, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
-      'Błędy JS: '+pageErrorCount+' / ostatni typ: '+lastPageError, 'Błędy ładowania skryptów: '+scriptLoadFailures, 'Nieobsłużone Promise: '+rejectionCount,
+    var lines=[ 'Wersja modułu: 1.0.2-late', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'Komunikat o przeglądarce: '+(unsupported()?'TAK':'NIE / nie wykryto'), 'Platforma: '+navigator.platform, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
+      'Stan strony: '+pageState(), 'Brakujące API (test obecności): '+capabilities(), 'Kategoria błędu: '+lastErrorKind+' / Promise: '+lastRejectionKind, 'Błędy JS: '+pageErrorCount+' / ostatni typ: '+lastPageError, 'Błędy ładowania skryptów: '+scriptLoadFailures, 'Nieobsłużone Promise: '+rejectionCount,
       'MSE: '+(window.MediaSource?'TAK':'NIE'), 'MSE H.264: '+(window.MediaSource && typeof MediaSource.isTypeSupported==='function' && MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E"')?'TAK':'NIE'), 'EME: '+(typeof navigator.requestMediaKeySystemAccess==='function'?'TAK':'NIE'),
       'H.264 / AAC: '+(m.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')||'brak deklaracji'),
       'DRM (test możliwości): '+status, 'Element video: '+(v?'TAK':'NIE'),
@@ -148,16 +169,16 @@
     panel=document.createElement('section');panel.id='orange-brew-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Diagnostyka Orange TV Go');
     var h=document.createElement('h2');h.textContent='Orange TV Go • diagnostyka';panel.appendChild(h);
     output=document.createElement('pre');panel.appendChild(output);
-    panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',function(){probe('com.widevine.alpha');}));panel.appendChild(button('Test PlayReady',function(){probe('com.microsoft.playready');}));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));panel.appendChild(button('Wyzeruj liczniki',function(){pageErrorCount=0;scriptLoadFailures=0;rejectionCount=0;lastPageError='brak';eventCounts={};lastEvent='brak';progressStart=null;progressHigh=0;refresh();}));
+    panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',function(){probe('com.widevine.alpha');}));panel.appendChild(button('Test PlayReady',function(){probe('com.microsoft.playready');}));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));panel.appendChild(button('Wyzeruj liczniki',function(){pageErrorCount=0;scriptLoadFailures=0;rejectionCount=0;lastPageError='brak';lastErrorKind='brak';lastRejectionKind='brak';eventCounts={};lastEvent='brak';progressStart=null;progressHigh=0;refresh();}));
     document.body.appendChild(panel);
-    shortcut=button('OTvGo6 1.0.0-rc.1 — Diagnostyka',togglePanel);
+    shortcut=button('OTvGo6 1.0.2-late — Diagnostyka',togglePanel);
     shortcut.id='orange-brew-shortcut';
     shortcut.hidden=true;
     shortcut.style.cssText='position:fixed;bottom:24px;right:24px;z-index:2147483646;background:#171717;color:#fff;border:2px solid #ff7900;border-radius:8px;padding:12px 18px;font:18px Arial,sans-serif;cursor:pointer;';
     document.body.appendChild(shortcut);
     monitor();keepMounted();if(pendingPanel){pendingPanel=false;togglePanel();}
     setInterval(function(){if(document.hidden)return;monitor();keepMounted();if(!panel.hidden)refresh();},2000);
-    console.info('[OrangeTVGo-Brew] 1.0.0-rc.1: niebieski = diagnostyka; czerwony = nawigacja');
+    console.info('[OrangeTVGo-Brew] 1.0.2-late: niebieski = diagnostyka; czerwony = nawigacja');
   }
   function consume(e){e.preventDefault();e.stopImmediatePropagation();}
   function onKey(e){

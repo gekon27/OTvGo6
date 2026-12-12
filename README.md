@@ -13,3 +13,6 @@ Raport błędów i zdarzeń HTML video (w tym waitingforkey i encrypted), bez ic
 
 ## Testy i wydanie
 npm test; python tests/browser.py (Playwright z Chromium). CI testuje syntetyczny DOM, nie Tizen 6.0 ani Orange. Weryfikacja jsDelivr porównuje bajty manifestu i skryptu, również dla RC. Warunki 1.0: instalacja na Q80A, logowanie z aktywnym abonamentem, odtwarzanie co najmniej 10 min, dźwięk, pełny ekran, dwa kanały, ponowne uruchomienie i rollback. Nie oznaczaj stabilnego 1.0 bez tych dowodów. Szczegóły: docs/ACCEPTANCE.md.
+
+## Kanał late 1.0.2
+Stały adres `gekon27/OTvGo6@late`. Późne wstrzyknięcie i brak rejestracji dodatkowych klawiszy zachowane. UA bez zmian. Raport klasyfikuje ekran błędu i kategorie wyjątków oraz obecność wybranych API. Nie pokazuje treści wyjątków, danych konta ani adresów żądań. Błędy sprzed wstrzyknięcia oraz błędy przechwycone wewnętrznie przez aplikację mogą nie być widoczne. Aktualizacja wymaga ponownego uruchomienia TizenBrew i propagacji CDN; brak własnego updatera.

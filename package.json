@@ -1,6 +1,6 @@
 {
   "name": "orangetvgo-tizenbrew",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Nieoficjalny moduł nawigacji pilotem i diagnostyki Orange TV Go",
   "packageType": "mods",
