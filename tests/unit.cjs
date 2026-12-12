@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const {choose,score} = require('../main.js');
+const o={x:100,y:100};
+assert.equal(choose(o,[{x:80,y:100},{x:120,y:100},{x:115,y:140}],'right'),1);
+assert.equal(choose(o,[{x:80,y:100},{x:120,y:100},{x:115,y:140}],'left'),0);
+assert.equal(choose(o,[{x:100,y:40},{x:100,y:160}],'up'),0);
+assert.equal(choose(o,[{x:100,y:40},{x:100,y:160}],'down'),1);
+assert.equal(choose(o,[{x:80,y:100}],'right'),-1);
+assert.equal(score(o,o,'right'),Infinity);
+assert.equal(choose(o,[],'down'),-1);
+console.log('7 assertions passed');
