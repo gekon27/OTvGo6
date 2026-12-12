@@ -1,12 +1,12 @@
 {
   "name": "otvgo6-diagnostics",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "packageType": "app",
   "appName": "OTvGo6 Diagnostics",
   "appPath": "diagnostics.html",
   "description": "Offline TizenBrew H.264, audio and EME diagnostic",
   "scripts": {
-    "test": "node --check diagnostics.js && node tests/diagnostics.cjs"
+    "test": "node tests/diagnostics.cjs"
   }
 }

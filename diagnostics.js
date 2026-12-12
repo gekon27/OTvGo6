@@ -3,6 +3,14 @@
 var d=document, n=navigator, report=d.getElementById('report'), v=d.getElementById('sample'), results={}, generation={}, videoTimer, videoRun=0, audioTimer, audioRun=0, audio=null;
 var buttons=Array.prototype.slice.call(d.querySelectorAll('button'));
 var lastKey='brak';
+var sampleURL=null;
+function attachSample(){
+  if(sampleURL)return;
+  var encoded='AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANMbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAnd0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAIAAAABIAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHvbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAUABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABmm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAVpzdGJsAAAAunN0c2QAAAAAAAAAAQAAAKphdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAIAASABIAAAASAAAAAAAAAABFUxhdmM2MS4xOS4xMDEgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMGF2Y0MBQsAK/+EAGGdCwArZAgv5cBEAAAMAAQAAAwAKDxImSAEABWjLg8sgAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAABAwAAAAAAAAAGHN0dHMAAAAAAAAAAQAAAAoAAAgAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAoAAAABAAAAPHN0c3oAAAAAAAAAAAAAAAoAAACtAAAACQAAAAoAAAAJAAAACQAAAAkAAAAKAAAACgAAAAoAAAAKAAAAFHN0Y28AAAAAAAAAAQAAA3wAAABhdWR0YQAAAFltZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAACxpbHN0AAAAJKl0b28AAAAcZGF0YQAAAAEAAAAATGF2ZjYxLjcuMTAzAAAACGZyZWUAAAELbWRhdAAAAKlliIR///EMGEUAAQNfAD4GK5wKOnTwbav9QgABAFAEDAADQRMwABAH4AD5mN3GWtwjrBAhwAw7czMGv/jw8FUIAAQEgAKBYkECzPgcAAoAQFS/A6Y5eIghFAAMxgKGAonJycnTzccAAQCY4DMwWf0wW1111/h/AOCoEQQAAgHAA4NPBAszwOAASAYOueDU7na/hx/yKCOuuuusUAAzffXXXXXXXXXXXXXgAAAABUGaOeCmAAAABkGaVHgpgAAAAAVBmmPBTAAAAAVBmoFwUwAAAAVBmqFwUwAAAAZBmsCcFMAAAAAGQZrg3BTAAAAABkGbAEcFMAAAAAZBmyBnBTA=';
+  try{var raw=atob(encoded), bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);sampleURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));}catch(e){sampleURL='data:video/mp4;base64,'+encoded;}
+  v.src=sampleURL;
+}
+window.addEventListener('pagehide',function(){if(sampleURL && sampleURL.indexOf('blob:')===0){v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(sampleURL);sampleURL=null;}});
 function text(id,value){d.getElementById(id).textContent=value;}
 function support(type){try{return window.MediaSource&&MediaSource.isTypeSupported(type)?'TAK':'NIE';}catch(e){return 'błąd';}}
 function refresh(){
@@ -32,6 +40,7 @@ function probe(ks){
 }
 function videoTest(){
   clearTimeout(videoTimer);var run=++videoRun;
+  attachSample();
   v.pause();try{v.currentTime=0;}catch(e){}
   text('video-result','Film: uruchamianie…');
   videoTimer=setTimeout(function(){if(run===videoRun){v.pause();text('video-result','Film: timeout / brak zakończenia');}},10000);
