@@ -1,6 +1,6 @@
 {
   "name": "otvgo6-native",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "packageType": "app",
   "appName": "OTvGo6 Native",
   "appPath": "native.html",

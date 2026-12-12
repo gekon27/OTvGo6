@@ -1,0 +1,18 @@
+name: WGT source checks
+on:
+  push:
+    branches: [wgt]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test
+      - run: python -c "import xml.etree.ElementTree as ET; ET.parse('config.xml')"
+      - shell: pwsh
+        run: |
+          $tokens=$null; $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'install-native.ps1'),[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count) { $errors | Out-String | Write-Error }
