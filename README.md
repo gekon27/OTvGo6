@@ -1,9 +1,9 @@
 # OTvGo6 — Orange TV Go dla TizenBrew
 
-Wersja 0.4.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
+Wersja 0.5.0 (eksperymentalna). Nieoficjalny moduł typu mods, przeznaczony przede wszystkim do walidacji na Samsung Q80A / Tizen 6.0. Nie jest samodzielnym klientem API Orange. Ładuje oficjalną witrynę https://tvgo.orange.pl/ i dodaje obsługę pilota oraz diagnostykę. Wymaga własnego aktywnego abonamentu; nie omija DRM ani ograniczeń usługi.
 
 ## Instalacja i aktualizacje
-W TizenBrew → Module Manager → Add GitHub Module wpisz `gekon27/OTvGo6@preview`. Usuń wcześniejszy wpis `gekon27/OTvGo6@mvp-0.1.0`, jeśli chcesz przejść na aktualizowany kanał. Po opublikowaniu stabilnej wersji użyj `gekon27/OTvGo6@main`. Kanał main nie jest jeszcze gotowy do instalacji przed scaleniem PR.
+Do testu 0.5.0 w TizenBrew → Module Manager → Add GitHub Module wpisz `gekon27/OTvGo6@v0.5.0-test`. W polu GitHub nie wpisuj pełnego URL. Kanał preview pozostaje oddzielny. Usuń wcześniejszy wpis `gekon27/OTvGo6@mvp-0.1.0`, jeśli chcesz przejść na aktualizowany kanał. Po opublikowaniu stabilnej wersji użyj `gekon27/OTvGo6@main`. Kanał main nie jest jeszcze gotowy do instalacji przed scaleniem PR.
 
 TizenBrew pobiera manifest i skrypt z jsDelivr; aktualizacje kanału następują za pomocą mechanizmu TizenBrew, nie przez wykonywanie zdalnego kodu z dodatkowego updatera. Zamknij i ponownie uruchom TizenBrew, by sprawdzić aktualną wersję. Cache CDN może opóźniać pobranie zmian. Nie deklarujemy odświeżenia podczas aktywnego odtwarzania ani gwarantowanego czasu aktualizacji. W razie problemu użyj poprzedniej gałęzi wersjonowanej `mvp-0.1.0`. Format @preview wymaga weryfikacji na urządzeniu.
 
@@ -38,3 +38,6 @@ Po opublikowaniu preview/main workflow `Verify CDN publication` wykonuje testy, 
 
 ## Test bez starego cache — 0.4.0
 Jeśli preview pokazuje poprzednią wersję, dodaj tymczasowo moduł GitHub `gekon27/OTvGo6@v0.4.0-test`. To oddzielny ref wydania testowego, którego nie aktualizujemy. Po potwierdzeniu działania wróć do `@preview`. Na stronie błędu przeglądarki powinna pojawić się etykieta OTvGo6 0.4.0 — Diagnostyka, jeżeli skrypt został poprawnie wstrzyknięty. Brak etykiety nie dowodzi, że moduł nie działa: możliwe są ograniczenia czasu wstrzyknięcia lub inna treść strony. Panel nadal otwiera niebieski przycisk / F4. Nie ukrywamy komunikatu Orange.
+
+## Test 0.5.0 na telewizorze
+Etykieta diagnostyczna jest dostępna także na stronach bez elementu video. Panel liczy błędy JavaScript, błędy ładowania skryptów i odrzucone Promise (bez treści błędów, URL, danych logowania lub tokenów). Pokazuje obsługę MSE H.264, rozdzielczość i czas odtwarzania. Liczniki dotyczą tylko zdarzeń po wstrzyknięciu. Zrób zdjęcie panelu przed logowaniem i po próbie odtworzenia kanału; nie fotografuj danych konta. Zmiana UA nie zmienia silnika ani DRM. Nie zmieniaj certyfikatów lub firmware w celu instalacji aplikacji Orange. Oficjalna aplikacja Orange TV wymaga Tizen 6.5+. Odtwarzanie nadal wymaga testu sprzętowego.

@@ -20,3 +20,8 @@
 
 ## 0.1.0
 - Pierwszy moduł nawigacji i diagnostyki.
+
+## 0.5.0 (hardware test)
+- Diagnostic launcher visible without video, including blank/unsupported pages when injection works.
+- Privacy-safe JavaScript and script-load error counters, MSE codec and video progress checks.
+- Synthetic browser test updated; hardware playback not verified.
