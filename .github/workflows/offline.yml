@@ -13,4 +13,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: ffprobe -v error -show_entries stream=codec_name,width,height -of json sample.mp4
