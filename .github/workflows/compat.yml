@@ -1,0 +1,46 @@
+name: Compat checks
+on:
+  push:
+    branches: [compat]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          import assert from 'node:assert/strict';
+          const script=fs.readFileSync('main.js','utf8');
+          const start=script.indexOf('  var originalUA');
+          const end=script.indexOf('  var injectionReadyState',start);
+          assert.ok(start>=0&&end>start);
+          const ua='Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 120.0.6099.5/6.0 TV Safari/537.36 UWE/0.3.63120';
+          const ctx={navigator:{userAgent:ua}};
+          vm.runInNewContext(script.slice(start,end),ctx);
+          assert.ok(ctx.navigator.userAgent.includes('Chrome/120.0.6099.5 TV Safari/'));
+          assert.ok(ctx.navigator.userAgent.includes('Tizen 6.0'));
+          assert.ok(ctx.navigator.userAgent.includes('UWE/0.3.63120'));
+          const desktop={navigator:{userAgent:'Mozilla/5.0 Chrome/120.0.0.0'}};
+          vm.runInNewContext(script.slice(start,end),desktop);
+          assert.equal(desktop.navigator.userAgent,'Mozilla/5.0 Chrome/120.0.0.0');
+          console.log('UA normalization checks passed');
+          JS
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          for(const file of ['package.json','main.js']){
+            const res=await fetch('https://cdn.jsdelivr.net/gh/gekon27/OTvGo6@compat/'+file,{signal:AbortSignal.timeout(15000)});
+            assert.equal(res.status,200);
+            assert.deepEqual(Buffer.from(await res.arrayBuffer()),fs.readFileSync(file));
+            console.log(file+' MATCH');
+          }
+          JS

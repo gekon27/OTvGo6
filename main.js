@@ -19,6 +19,16 @@
   // Preserve the actual browser identity. No credentials, storage or network interception.
   var originalUA = navigator.userAgent;
   var uaStatus = 'bez modyfikacji';
+  // Test standard Chromium token using the version actually reported by UWE.
+  // Does not alter HTTP headers, OS identity, media, authorization or DRM.
+  var match = originalUA.match(/(\d{2,3}\.\d+\.\d+\.\d+)\/6\.0 TV Safari\//);
+  if(match && !/\bChrome\//.test(originalUA) && /\bTizen 6\.0\b/.test(originalUA)){
+    var normalizedUA=originalUA.replace(match[0],'Chrome/'+match[1]+' TV Safari/');
+    try{
+      Object.defineProperty(navigator,'userAgent',{configurable:true,get:function(){return normalizedUA;}});
+      uaStatus=navigator.userAgent===normalizedUA?'JS: znormalizowano token Chrome':'JS: zmiana nieaktywna';
+    }catch(e){uaStatus='JS: '+(e.name||'Error');}
+  }
   var injectionReadyState = document.readyState;
   var pageErrorCount=0, scriptLoadFailures=0, rejectionCount=0, lastPageError='brak';
   window.addEventListener('error',function(e){
@@ -81,7 +91,7 @@
   function refresh() {
     if (!output) return;
     var v=video(), m=document.createElement('video');
-    var lines=[ 'Wersja modułu: 1.0.0-rc.1', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'Komunikat o przeglądarce: '+(unsupported()?'TAK':'NIE / nie wykryto'), 'Platforma: '+navigator.platform, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
+    var lines=[ 'Wersja modułu: 1.0.1-compat', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'Komunikat o przeglądarce: '+(unsupported()?'TAK':'NIE / nie wykryto'), 'Platforma: '+navigator.platform, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
       'Błędy JS: '+pageErrorCount+' / ostatni typ: '+lastPageError, 'Błędy ładowania skryptów: '+scriptLoadFailures, 'Nieobsłużone Promise: '+rejectionCount,
       'MSE: '+(window.MediaSource?'TAK':'NIE'), 'MSE H.264: '+(window.MediaSource && typeof MediaSource.isTypeSupported==='function' && MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E"')?'TAK':'NIE'), 'EME: '+(typeof navigator.requestMediaKeySystemAccess==='function'?'TAK':'NIE'),
       'H.264 / AAC: '+(m.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')||'brak deklaracji'),
@@ -150,14 +160,14 @@
     output=document.createElement('pre');panel.appendChild(output);
     panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',function(){probe('com.widevine.alpha');}));panel.appendChild(button('Test PlayReady',function(){probe('com.microsoft.playready');}));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));panel.appendChild(button('Wyzeruj liczniki',function(){pageErrorCount=0;scriptLoadFailures=0;rejectionCount=0;lastPageError='brak';eventCounts={};lastEvent='brak';progressStart=null;progressHigh=0;refresh();}));
     document.body.appendChild(panel);
-    shortcut=button('OTvGo6 1.0.0-rc.1 — Diagnostyka',togglePanel);
+    shortcut=button('OTvGo6 1.0.1-compat — Diagnostyka',togglePanel);
     shortcut.id='orange-brew-shortcut';
     shortcut.hidden=true;
     shortcut.style.cssText='position:fixed;bottom:24px;right:24px;z-index:2147483646;background:#171717;color:#fff;border:2px solid #ff7900;border-radius:8px;padding:12px 18px;font:18px Arial,sans-serif;cursor:pointer;';
     document.body.appendChild(shortcut);
     monitor();keepMounted();if(pendingPanel){pendingPanel=false;togglePanel();}
     setInterval(function(){if(document.hidden)return;monitor();keepMounted();if(!panel.hidden)refresh();},2000);
-    console.info('[OrangeTVGo-Brew] 1.0.0-rc.1: niebieski = diagnostyka; czerwony = nawigacja');
+    console.info('[OrangeTVGo-Brew] 1.0.1-compat: niebieski = diagnostyka; czerwony = nawigacja');
   }
   function consume(e){e.preventDefault();e.stopImmediatePropagation();}
   function onKey(e){

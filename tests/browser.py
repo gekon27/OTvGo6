@@ -46,7 +46,7 @@ with sync_playwright() as p:
     page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F4',bubbles:true,cancelable:true,repeat:true}))")
     assert not page.locator('#orange-brew-panel').is_visible()
     page.locator('#one').focus(); page.keyboard.press('F2'); page.keyboard.press('F4')
-    assert '1.0.0-rc.1' in page.locator('#orange-brew-panel pre').inner_text()
+    assert '1.0.1-compat' in page.locator('#orange-brew-panel pre').inner_text()
     assert 'Pełny ekran: API lub video niedostępne' in page.locator('#orange-brew-panel pre').inner_text()
     page.keyboard.press('Escape')
     assert page.locator('#orange-brew-shortcut').is_visible()

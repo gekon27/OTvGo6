@@ -13,3 +13,6 @@ Raport błędów i zdarzeń HTML video (w tym waitingforkey i encrypted), bez ic
 
 ## Testy i wydanie
 npm test; python tests/browser.py (Playwright z Chromium). CI testuje syntetyczny DOM, nie Tizen 6.0 ani Orange. Weryfikacja jsDelivr porównuje bajty manifestu i skryptu, również dla RC. Warunki 1.0: instalacja na Q80A, logowanie z aktywnym abonamentem, odtwarzanie co najmniej 10 min, dźwięk, pełny ekran, dwa kanały, ponowne uruchomienie i rollback. Nie oznaczaj stabilnego 1.0 bez tych dowodów. Szczegóły: docs/ACCEPTANCE.md.
+
+## Compat 1.0.1
+Na rzeczywistym Q80A raportowano `120.0.6099.5/6.0 TV Safari/... UWE/0.3.63120`, bez tokenu Chrome. Eksperyment normalizuje tylko ten token w navigator.userAgent, zachowując Tizen i pozostałe dane. Nie zmienia nagłówka HTTP. Jeżeli wstrzyknięcie następuje w stanie interactive, test strony mógł już się wykonać. Widevine przyjął konfigurację na TV, lecz licencji i odtwarzania nie potwierdzono. Instalacja: gekon27/OTvGo6@compat. Nie omija DRM ani autoryzacji.
