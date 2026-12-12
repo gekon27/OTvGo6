@@ -46,7 +46,7 @@ with sync_playwright() as p:
     page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F4',bubbles:true,cancelable:true,repeat:true}))")
     assert not page.locator('#orange-brew-panel').is_visible()
     page.locator('#one').focus(); page.keyboard.press('F2'); page.keyboard.press('F4')
-    assert '0.9.0' in page.locator('#orange-brew-panel pre').inner_text()
+    assert '1.0.0-rc.1' in page.locator('#orange-brew-panel pre').inner_text()
     assert 'Pełny ekran: API lub video niedostępne' in page.locator('#orange-brew-panel pre').inner_text()
     page.keyboard.press('Escape')
     assert page.locator('#orange-brew-shortcut').is_visible()
@@ -67,6 +67,14 @@ with sync_playwright() as p:
     assert page.locator('#orange-brew-panel').count()==1
     page.evaluate("document.body.insertAdjacentHTML('beforeend','<video id=sample width=320 height=180></video>')")
     page.wait_for_timeout(2200)
+    page.evaluate("window.channelClicks=0;var b=document.createElement('button');b.id='next';b.setAttribute('aria-label','Następny kanał');b.onclick=function(){window.channelClicks++};document.body.appendChild(b)")
+    page.locator('#one').focus()
+    page.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{key:'ChannelUp',bubbles:true,cancelable:true}))")
+    assert page.evaluate('window.channelClicks')==1
+    page.evaluate("var b=document.getElementById('next').cloneNode(true);b.id='duplicate';document.body.appendChild(b)")
+    page.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{key:'ChannelUp',bubbles:true,cancelable:true}))")
+    assert page.evaluate('window.channelClicks')==1
+    page.evaluate("document.getElementById('duplicate').remove();document.getElementById('next').remove()")
     page.evaluate("document.getElementById('sample').dispatchEvent(new Event('waitingforkey'))")
     page.keyboard.press('F4')
     assert 'waitingforkey:1' in page.locator('#orange-brew-panel pre').inner_text()

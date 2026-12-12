@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 
 const repo = 'gekon27/OTvGo6';
 export function validateChannel(channel) {
-  if (!['preview', 'main'].includes(channel)) throw new Error('Allowed channels: preview, main');
+  if (!/^(preview|main|v\d+\.\d+\.\d+-test|v\d+\.\d+\.\d+-rc\.\d+)$/.test(channel)) throw new Error('Invalid release channel');
   return channel;
 }
 export function urls(channel, path) {

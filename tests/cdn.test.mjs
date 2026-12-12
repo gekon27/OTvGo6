@@ -27,3 +27,5 @@ test('retry eventual consistency', async () => {
   const fetchImpl=async url => new Response(++calls<=2?'stale':content[url.split('/').pop()]);
   assert.equal(await check('preview',{attempts:2,delayMs:0,fetchImpl,read,log}),true);
 });
+
+test('allow versioned RC, reject path injection',()=>{assert.equal(urls('v1.0.0-rc.1','main.js').cdn,'https://cdn.jsdelivr.net/gh/gekon27/OTvGo6@v1.0.0-rc.1/main.js');assert.throws(()=>urls('v1.0.0-rc.1/../main','main.js'));});

@@ -36,3 +36,8 @@
 
 ## 0.9.0
 - Pasywna obserwacja odtwarzacza i postępu, poprawki logowania/IME, brak ingerencji w sesję.
+
+## 1.0.0-rc.1 (0.10–0.12 scope)
+- Conditional channel controls using unambiguous official UI, modal focus and diagnostic reset.
+- Versioned CDN verification and explicit rollback / hardware acceptance gate.
+- No claim of live Orange playback or confirmed channel selectors.

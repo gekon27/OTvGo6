@@ -81,7 +81,7 @@
   function refresh() {
     if (!output) return;
     var v=video(), m=document.createElement('video');
-    var lines=[ 'Wersja modułu: 0.9.0', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'Komunikat o przeglądarce: '+(unsupported()?'TAK':'NIE / nie wykryto'), 'Platforma: '+navigator.platform, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
+    var lines=[ 'Wersja modułu: 1.0.0-rc.1', 'Aktualizacje: TizenBrew / jsDelivr (po ponownym uruchomieniu)', 'UA przy starcie: '+originalUA, 'UA JavaScript: '+navigator.userAgent, 'Zmiana UA: '+uaStatus, 'Moment wstrzyknięcia: '+injectionReadyState, 'Komunikat o przeglądarce: '+(unsupported()?'TAK':'NIE / nie wykryto'), 'Platforma: '+navigator.platform, 'HTTPS / secure context: '+(window.isSecureContext?'TAK':'NIE'),
       'Błędy JS: '+pageErrorCount+' / ostatni typ: '+lastPageError, 'Błędy ładowania skryptów: '+scriptLoadFailures, 'Nieobsłużone Promise: '+rejectionCount,
       'MSE: '+(window.MediaSource?'TAK':'NIE'), 'MSE H.264: '+(window.MediaSource && typeof MediaSource.isTypeSupported==='function' && MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E"')?'TAK':'NIE'), 'EME: '+(typeof navigator.requestMediaKeySystemAccess==='function'?'TAK':'NIE'),
       'H.264 / AAC: '+(m.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')||'brak deklaracji'),
@@ -102,6 +102,16 @@
     try {
       navigator.requestMediaKeySystemAccess(keySystem,[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}],audioCapabilities:[{contentType:'audio/mp4; codecs="mp4a.40.2"'}],distinctiveIdentifier:'not-allowed',persistentState:'not-allowed',sessionTypes:['temporary']}]).then(function(){if(!completed && current()){completed=true;clearTimeout(timer);status=keySystem+': konfiguracja EME przyjęta (nie jest to test licencji)';refresh();}},function(e){if(!completed && current()){completed=true;clearTimeout(timer);status=keySystem+': odrzucono konfigurację: '+(e.name||'Error');refresh();}});
     } catch(e) { completed=true;clearTimeout(timer);status='Błąd: '+(e.name||'Error');refresh(); }
+  }
+  function channelControl(direction) {
+    // Use only an unambiguous, visible control supplied by the official page.
+    if(!panel || !video())return false;
+    var labels=direction==='up'?/^(następny kanał|next channel|kanał w górę)$/i:/^(poprzedni kanał|previous channel|kanał w dół)$/i;
+    var matches=Array.prototype.slice.call(document.querySelectorAll('button,[role="button"]')).filter(function(el){
+      return visible(el) && !panel.contains(el) && labels.test((el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent||'').trim());
+    });
+    if(matches.length!==1)return false;
+    matches[0].click();return true;
   }
   function fullscreen() {
     var v=video(), current=document.fullscreenElement || document.webkitFullscreenElement;
@@ -133,29 +143,30 @@
   }
   function mount(){
     if(!document.body || panel)return;
-    var style=styleNode=document.createElement('style');style.textContent='html.orange-brew-nav :focus{outline:3px solid #ff7900!important;outline-offset:3px!important} #orange-brew-panel{position:fixed;inset:auto;top:7%;left:7%;width:86%;max-height:86%;overflow:auto;box-sizing:border-box;padding:28px;background:#171717;color:#fff;border:3px solid #ff7900;border-radius:12px;z-index:2147483647;font:20px/1.5 Arial,sans-serif; text-align:left} #orange-brew-panel[hidden]{display:none!important} #orange-brew-panel pre{white-space:pre-wrap;overflow-wrap:break-word;font:18px/1.5 monospace;color:#fff} #orange-brew-panel button{display:inline-block;margin:8px;padding:12px 20px;font:inherit;color:#fff;background:#333;border:1px solid #aaa;border-radius:5px} #orange-brew-panel button:focus{outline:3px solid #ff7900!important}';
+    var style=styleNode=document.createElement('style');style.textContent='html.orange-brew-nav :focus{outline:3px solid #ff7900!important;outline-offset:3px!important} #orange-brew-panel{position:fixed;inset:auto;top:7%;left:7%;width:86%;max-height:86%;overflow:auto;box-sizing:border-box;padding:28px;background:#171717;color:#fff;border:3px solid #ff7900;border-radius:12px;z-index:2147483647;font:20px/1.5 Arial,sans-serif; text-align:left} #orange-brew-panel[hidden]{display:none!important} #orange-brew-panel h2{margin-top:0;font: bold 28px Arial,sans-serif;color:#ffad66} #orange-brew-panel pre{background:#242424;padding:14px;white-space:pre-wrap;overflow-wrap:break-word;font:18px/1.5 monospace;color:#fff} #orange-brew-panel button{display:inline-block;margin:8px;padding:12px 20px;font:inherit;color:#fff;background:#333;border:1px solid #aaa;border-radius:5px} #orange-brew-panel button:focus{outline:3px solid #ff7900!important}';
     (document.head || document.documentElement).appendChild(style);document.documentElement.classList.add('orange-brew-nav');
-    panel=document.createElement('section');panel.id='orange-brew-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Diagnostyka Orange TV Go');
+    panel=document.createElement('section');panel.id='orange-brew-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Diagnostyka Orange TV Go');
     var h=document.createElement('h2');h.textContent='Orange TV Go • diagnostyka';panel.appendChild(h);
     output=document.createElement('pre');panel.appendChild(output);
-    panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',function(){probe('com.widevine.alpha');}));panel.appendChild(button('Test PlayReady',function(){probe('com.microsoft.playready');}));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));
+    panel.appendChild(button('Zamknij',closePanel));panel.appendChild(button('Test Widevine',function(){probe('com.widevine.alpha');}));panel.appendChild(button('Test PlayReady',function(){probe('com.microsoft.playready');}));panel.appendChild(button('Odśwież dane',refresh));panel.appendChild(button('Przeładuj stronę',function(){location.reload();}));panel.appendChild(button('Wyzeruj liczniki',function(){pageErrorCount=0;scriptLoadFailures=0;rejectionCount=0;lastPageError='brak';eventCounts={};lastEvent='brak';progressStart=null;progressHigh=0;refresh();}));
     document.body.appendChild(panel);
-    shortcut=button('OTvGo6 0.9.0 — Diagnostyka',togglePanel);
+    shortcut=button('OTvGo6 1.0.0-rc.1 — Diagnostyka',togglePanel);
     shortcut.id='orange-brew-shortcut';
     shortcut.hidden=true;
     shortcut.style.cssText='position:fixed;bottom:24px;right:24px;z-index:2147483646;background:#171717;color:#fff;border:2px solid #ff7900;border-radius:8px;padding:12px 18px;font:18px Arial,sans-serif;cursor:pointer;';
     document.body.appendChild(shortcut);
     monitor();keepMounted();if(pendingPanel){pendingPanel=false;togglePanel();}
     setInterval(function(){if(document.hidden)return;monitor();keepMounted();if(!panel.hidden)refresh();},2000);
-    console.info('[OrangeTVGo-Brew] 0.9.0: niebieski = diagnostyka; czerwony = nawigacja');
+    console.info('[OrangeTVGo-Brew] 1.0.0-rc.1: niebieski = diagnostyka; czerwony = nawigacja');
   }
   function consume(e){e.preventDefault();e.stopImmediatePropagation();}
   function onKey(e){
     var code=e.keyCode||e.which, key=e.key, active=document.activeElement;
-    if([37,38,39,40,13,403,404,406,10009,10252,415,19].indexOf(code)>=0)lastRemoteKey=String(code);
-    else if(/^(Arrow(Left|Right|Up|Down)|Enter|Escape|Back|F[124]|ColorF[013](Red|Green|Blue)|Media(PlayPause|Play|Pause))$/.test(key||''))lastRemoteKey=key;
+    if([37,38,39,40,13,403,404,406,427,428,10009,10252,415,19].indexOf(code)>=0)lastRemoteKey=String(code);
+    else if(/^(Arrow(Left|Right|Up|Down)|Enter|Escape|Back|F[124]|ColorF[013](Red|Green|Blue)|Channel(Up|Down)|Media(PlayPause|Play|Pause))$/.test(key||''))lastRemoteKey=key;
     if((e.isComposing || code===229) && !(panel && !panel.hidden))return;
     if(code===406 || key==='ColorF3Blue' || key==='F4'){consume(e);if(!e.repeat)togglePanel();return;}
+    if(panel && !panel.hidden && (key==='Tab'||code===9)){var options=candidates(), ix=options.indexOf(active);if(options.length)focus(options[(ix+(e.shiftKey?-1:1)+options.length)%options.length]);consume(e);return;}
     if(panel && !panel.hidden && (code===10009 || key==='Escape' || key==='Back')){consume(e);closePanel();return;}
     if(enabled && (code===404 || key==='ColorF1Green' || key==='F2') && !(panel && !panel.hidden) && !editable(active)){consume(e);if(!e.repeat)fullscreen();return;}
     if(code===403 || key==='ColorF0Red' || key==='F1'){consume(e);if(e.repeat)return;enabled=!enabled;document.documentElement.classList.toggle('orange-brew-nav',enabled);if(panel && !panel.hidden)refresh();return;}
@@ -169,6 +180,9 @@
     }
     if((code===13 || key==='Enter') && active && panel && !panel.hidden && panel.contains(active) && active.tagName==='BUTTON'){consume(e);if(!e.repeat)active.click();return;}
     if((code===13 || key==='Enter') && active && (enabled || (panel && !panel.hidden)) && !e.defaultPrevented && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(active.tagName) && active.matches(selector) && visible(active)){consume(e);active.click();return;}
+    if(enabled && !(panel && !panel.hidden) && !e.defaultPrevented && !e.repeat && (code===427 || code===428 || key==='ChannelUp' || key==='ChannelDown')){
+      if(channelControl(code===427||key==='ChannelUp'?'up':'down'))consume(e);return;
+    }
     if(enabled && (code===10252 || code===415 || code===19 || key==='MediaPlayPause' || key==='MediaPlay' || key==='MediaPause') && !e.defaultPrevented && !(panel && !panel.hidden)){
       var v=video();if(!v)return;consume(e);
       if(code===19 || key==='MediaPause' || ((code===10252 || key==='MediaPlayPause')&&!v.paused))v.pause();
