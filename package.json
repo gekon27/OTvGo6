@@ -1,8 +1,11 @@
 {
-  "name": "otvgo6-launch",
-  "version": "1.0.1",
+  "name": "otvgo6-native",
+  "version": "0.1.0",
   "packageType": "app",
-  "appName": "OTvGo6 START TEST",
-  "appPath": "start.html",
-  "description": "Minimal local launch test; direct official Orange link"
+  "appName": "OTvGo6 Native",
+  "appPath": "native.html",
+  "description": "Public HLS/DASH playback test via Samsung AVPlay",
+  "scripts": {
+    "test": "node tests/native.cjs"
+  }
 }

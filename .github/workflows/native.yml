@@ -1,0 +1,26 @@
+name: Native checks
+on:
+  push:
+    branches: [native]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          for(const file of ['package.json','native.html']){
+            const res=await fetch('https://cdn.jsdelivr.net/gh/gekon27/OTvGo6@native/'+file,{signal:AbortSignal.timeout(15000)});
+            assert.equal(res.status,200);
+            assert.deepEqual(Buffer.from(await res.arrayBuffer()),fs.readFileSync(file));
+            console.log(file+' MATCH');
+          }
+          JS
